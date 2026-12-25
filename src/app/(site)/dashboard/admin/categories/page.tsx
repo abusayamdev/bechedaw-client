@@ -38,10 +38,19 @@ export default function AdminCategoriesPage() {
 
   const [name, setName] = React.useState("");
   const [description, setDescription] = React.useState("");
-  const [image, setImage] = React.useState("");
   const [isActive, setIsActive] = React.useState(true);
-  const [uploading, setUploading] = React.useState(false);
+  // Image is picked locally first (preview only); it uploads to ImgBB
+  // when the form is submitted, not when the file is chosen.
+  const [existingImage, setExistingImage] = React.useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = React.useState<string | null>(null);
   const [saving, setSaving] = React.useState(false);
+
+  React.useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
 
   const load = React.useCallback(async () => {
     try {
@@ -77,43 +86,57 @@ export default function AdminCategoriesPage() {
     setEditingId(null);
     setName("");
     setDescription("");
-    setImage("");
+    setExistingImage(null);
+    setSelectedFile(null);
+    setPreviewUrl(null);
     setIsActive(true);
   }
 
-  async function handleImageFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
+  function handleSelectImage(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0] ?? null;
     if (!file) return;
-    setNotice("");
-    setUploading(true);
-    try {
-      const form = new FormData();
-      form.append("image", file);
-      const data = await apiFetch<{ url: string }>("/uploads/images", {
-        method: "POST",
-        body: form,
-      });
-      setImage(data.url);
-    } catch (e) {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (file.size > 5 * 1024 * 1024) {
       setNoticeKind("error");
-      setNotice(e instanceof Error ? e.message : "Image upload failed.");
-    } finally {
-      setUploading(false);
+      setNotice("Image must be smaller than 5 MB.");
       event.target.value = "";
+      return;
     }
+    setNotice("");
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+    event.target.value = "";
+  }
+
+  function clearImage() {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    setExistingImage(null);
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice("");
     setSaving(true);
-    const body = {
-      name: name.trim(),
-      description: description.trim() || null,
-      image: image.trim() || null,
-      isActive,
-    };
     try {
+      // Upload the picked image only now, at submit time.
+      let finalImage = existingImage;
+      if (selectedFile) {
+        const form = new FormData();
+        form.append("image", selectedFile);
+        const data = await apiFetch<{ url: string }>("/uploads/images", {
+          method: "POST",
+          body: form,
+        });
+        finalImage = data.url;
+      }
+      const body = {
+        name: name.trim(),
+        description: description.trim() || null,
+        image: finalImage,
+        isActive,
+      };
       if (editingId) {
         await apiFetch(`/admin/categories/${editingId}`, {
           method: "PATCH",
@@ -158,7 +181,9 @@ export default function AdminCategoriesPage() {
     setEditingId(c._id);
     setName(c.name);
     setDescription(c.description ?? "");
-    setImage(c.image ?? "");
+    setExistingImage(c.image ?? null);
+    setSelectedFile(null);
+    setPreviewUrl(null);
     setIsActive(c.isActive !== false);
     setNotice("");
   }
@@ -206,23 +231,42 @@ export default function AdminCategoriesPage() {
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="cat-image">Image URL</Label>
+              <Label htmlFor="cat-image">Category image</Label>
               <Input
                 id="cat-image"
-                placeholder="https://… (or upload below)"
-                value={image}
-                onChange={(e) => setImage(e.target.value)}
-              />
-              <Input
                 type="file"
                 accept="image/jpeg,image/png,image/webp,image/gif"
-                disabled={uploading}
-                onChange={handleImageFile}
-                aria-label="Upload category image"
+                disabled={saving}
+                onChange={handleSelectImage}
               />
               <p className="text-xs text-muted-foreground">
-                {uploading ? "Uploading image…" : "Uploads go to ImgBB (max 5 MB)."}
+                JPG, PNG, WebP or GIF, max 5 MB. It uploads when you save
+                the category — picking a file only shows a preview here.
               </p>
+              {previewUrl || existingImage ? (
+                <div className="flex items-center gap-3">
+                  {/* Local blob preview or the saved image URL */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={previewUrl ?? existingImage ?? ""}
+                    alt="Category image preview"
+                    className="h-20 w-32 rounded-lg border border-border object-cover"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium">
+                      {selectedFile ? selectedFile.name : "Current image"}
+                    </p>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={clearImage}
+                    >
+                      Remove image
+                    </Button>
+                  </div>
+                </div>
+              ) : null}
             </div>
             <div className="flex gap-2 sm:col-span-2">
               <Button type="submit" loading={saving}>

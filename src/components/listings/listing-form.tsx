@@ -41,8 +41,12 @@ function ListingForm({
 }) {
   const [title, setTitle] = React.useState(initial?.title ?? "");
   const [description, setDescription] = React.useState(initial?.description ?? "");
-  const [uploadedUrls, setUploadedUrls] = React.useState<string[]>(initial?.images ?? []);
-  const [uploading, setUploading] = React.useState(false);
+  // Already-saved image URLs (edit mode) plus locally picked files.
+  // Picked files only preview here; they upload to ImgBB on submit.
+  const [existingUrls, setExistingUrls] = React.useState<string[]>(initial?.images ?? []);
+  const [pendingFiles, setPendingFiles] = React.useState<
+    { id: string; file: File; previewUrl: string }[]
+  >([]);
   const [uploadError, setUploadError] = React.useState("");
   const [price, setPrice] = React.useState(initial?.price ? String(initial.price) : "");
   const [categoryId, setCategoryId] = React.useState(initial?.categoryId ?? "");
@@ -51,40 +55,51 @@ function ListingForm({
   const [error, setError] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
 
-  async function handleFiles(event: React.ChangeEvent<HTMLInputElement>) {
+  function handleFiles(event: React.ChangeEvent<HTMLInputElement>) {
     const files = Array.from(event.target.files ?? []);
+    event.target.value = "";
     if (files.length === 0) return;
     setUploadError("");
-    setUploading(true);
-    try {
-      for (const file of files) {
-        const form = new FormData();
-        form.append("image", file);
-        const data = await apiFetch<{ url: string }>("/uploads/images", {
-          method: "POST",
-          body: form,
-        });
-        setUploadedUrls((prev) => (prev.length >= 8 ? prev : [...prev, data.url]));
-      }
-    } catch (e) {
-      setUploadError(e instanceof Error ? e.message : "Image upload failed.");
-    } finally {
-      setUploading(false);
-      event.target.value = "";
+    if (existingUrls.length + pendingFiles.length + files.length > 8) {
+      setUploadError("You can add up to 8 images in total.");
+      return;
     }
+    const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+    for (const file of files) {
+      if (!allowed.includes(file.type)) {
+        setUploadError("Only JPG, PNG, WebP or GIF images are allowed.");
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        setUploadError(`"${file.name}" is larger than 5 MB.`);
+        return;
+      }
+    }
+    setPendingFiles((prev) => [
+      ...prev,
+      ...files.map((file, i) => ({
+        id: `${Date.now()}-${i}-${file.name}`,
+        file,
+        previewUrl: URL.createObjectURL(file),
+      })),
+    ]);
+  }
+
+  function removePending(id: string) {
+    setPendingFiles((prev) => {
+      const target = prev.find((p) => p.id === id);
+      if (target) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((p) => p.id !== id);
+    });
   }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
-    const images = uploadedUrls;
+    const totalImages = existingUrls.length + pendingFiles.length;
     const priceValue = Number(price);
-    if (images.length < 1 || images.length > 8) {
+    if (totalImages < 1 || totalImages > 8) {
       setError("Add between 1 and 8 images.");
-      return;
-    }
-    if (uploading) {
-      setError("Please wait for image uploads to finish.");
       return;
     }
     if (!Number.isFinite(priceValue) || priceValue <= 0) {
@@ -97,10 +112,23 @@ function ListingForm({
     }
     setSubmitting(true);
     try {
+      // Upload picked files to ImgBB only now, at submit time.
+      const newUrls: string[] = [];
+      for (const pending of pendingFiles) {
+        const form = new FormData();
+        form.append("image", pending.file);
+        const data = await apiFetch<{ url: string }>("/uploads/images", {
+          method: "POST",
+          body: form,
+        });
+        newUrls.push(data.url);
+      }
+      for (const pending of pendingFiles) URL.revokeObjectURL(pending.previewUrl);
+      setPendingFiles([]);
       await onSubmit({
         title: title.trim(),
         description: description.trim(),
-        images,
+        images: [...existingUrls, ...newUrls],
         price: priceValue,
         categoryId,
         condition,
@@ -203,34 +231,57 @@ function ListingForm({
           type="file"
           accept="image/jpeg,image/png,image/webp,image/gif"
           multiple
-          disabled={uploading}
+          disabled={submitting}
           onChange={handleFiles}
         />
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <Upload className="size-3.5 shrink-0" aria-hidden="true" />
-          {uploading
-            ? "Uploading images…"
-            : "JPG, PNG, WebP or GIF, max 5 MB each. Hosted via ImgBB."}
+          JPG, PNG, WebP or GIF, max 5 MB each. Photos upload when you
+          submit the listing.
         </p>
         {uploadError ? (
           <p role="alert" className="text-sm font-medium text-danger">
             {uploadError}
           </p>
         ) : null}
-        {uploadedUrls.length > 0 ? (
+        {existingUrls.length > 0 || pendingFiles.length > 0 ? (
           <ul className="space-y-1.5">
-            {uploadedUrls.map((url) => (
+            {existingUrls.map((url) => (
               <li
                 key={url}
                 className="flex items-center gap-2 rounded-lg border border-input bg-surface px-3 py-2 text-xs"
               >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={url} alt="" className="size-9 shrink-0 rounded object-cover" />
                 <span className="min-w-0 flex-1 truncate">{url}</span>
                 <button
                   type="button"
                   aria-label="Remove image"
                   onClick={() =>
-                    setUploadedUrls((prev) => prev.filter((u) => u !== url))
+                    setExistingUrls((prev) => prev.filter((u) => u !== url))
                   }
+                  className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+            {pendingFiles.map((pending) => (
+              <li
+                key={pending.id}
+                className="flex items-center gap-2 rounded-lg border border-input bg-surface px-3 py-2 text-xs"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={pending.previewUrl}
+                  alt=""
+                  className="size-9 shrink-0 rounded object-cover"
+                />
+                <span className="min-w-0 flex-1 truncate">{pending.file.name}</span>
+                <button
+                  type="button"
+                  aria-label="Remove image"
+                  onClick={() => removePending(pending.id)}
                   className="flex size-6 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <X className="size-3.5" aria-hidden="true" />
