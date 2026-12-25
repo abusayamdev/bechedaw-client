@@ -3,7 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   Apple,
+  CheckCircle2,
+  Circle,
   Eye,
   EyeOff,
   Info,
@@ -43,6 +46,26 @@ export default function RegisterPage() {
   const [intent, setIntent] = React.useState<"buy" | "sell">("buy");
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [notice, setNotice] = React.useState("");
+  const [capsLock, setCapsLock] = React.useState(false);
+
+  const passwordChecks = [
+    { label: "At least 6 characters", met: password.length >= 6 },
+    { label: "One uppercase letter", met: /[A-Z]/.test(password) },
+    { label: "One lowercase letter", met: /[a-z]/.test(password) },
+  ];
+
+  function clearError(field: string) {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+  }
+
+  function trackCapsLock(event: React.KeyboardEvent<HTMLInputElement>) {
+    setCapsLock(event.getModifierState?.("CapsLock") ?? false);
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,6 +80,11 @@ export default function RegisterPage() {
       next.confirm = "Passwords do not match.";
     }
     setErrors(next);
+    // Move focus to the first invalid field for keyboard/screen-reader users.
+    const firstInvalid = ["name", "email", "password", "confirm"].find((f) => next[f]);
+    if (firstInvalid) {
+      document.getElementById(`register-${firstInvalid}`)?.focus();
+    }
     setNotice(
       Object.keys(next).length === 0
         ? "Registration is not connected yet — backend authentication arrives in the next step."
@@ -127,10 +155,14 @@ export default function RegisterPage() {
                   <Input
                     id="register-name"
                     type="text"
+                    required
                     autoComplete="name"
                     placeholder="Enter your full name"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      clearError("name");
+                    }}
                     aria-invalid={!!errors.name}
                     aria-describedby={errors.name ? "register-name-error" : undefined}
                     className="h-11 pl-10"
@@ -149,10 +181,14 @@ export default function RegisterPage() {
                   <Input
                     id="register-email"
                     type="email"
+                    required
                     autoComplete="email"
                     placeholder="Enter your email address"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearError("email");
+                    }}
                     aria-invalid={!!errors.email}
                     aria-describedby={errors.email ? "register-email-error" : undefined}
                     className="h-11 pl-10"
@@ -171,23 +207,58 @@ export default function RegisterPage() {
                   <Input
                     id="register-password"
                     type={showPassword ? "text" : "password"}
+                    required
                     autoComplete="new-password"
                     placeholder="Create a password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      clearError("password");
+                    }}
+                    onKeyDown={trackCapsLock}
+                    onKeyUp={trackCapsLock}
+                    onBlur={() => setCapsLock(false)}
                     aria-invalid={!!errors.password}
-                    aria-describedby={errors.password ? "register-password-error" : undefined}
+                    aria-describedby={
+                      errors.password
+                        ? "register-password-error"
+                        : "register-password-hint"
+                    }
                     className="h-11 pr-11 pl-10"
                   />
                   {passwordToggle(showPassword, setShowPassword, "Show password")}
                 </div>
-                {errors.password ? (
-                  fieldError("password")
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    At least 6 characters, with uppercase and lowercase letters.
+                {capsLock ? (
+                  <p className="flex items-center gap-1.5 text-xs font-medium text-warning">
+                    <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
+                    Caps Lock is on
                   </p>
-                )}
+                ) : null}
+                {fieldError("password")}
+                {password || errors.password ? (
+                  <ul
+                    id="register-password-hint"
+                    aria-live="polite"
+                    className="space-y-1"
+                  >
+                    {passwordChecks.map((check) => (
+                      <li
+                        key={check.label}
+                        className={cn(
+                          "flex items-center gap-1.5 text-xs",
+                          check.met ? "font-medium text-success" : "text-muted-foreground",
+                        )}
+                      >
+                        {check.met ? (
+                          <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <Circle className="size-3.5 shrink-0" aria-hidden="true" />
+                        )}
+                        {check.label}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
 
               <div className="space-y-1.5">
@@ -200,10 +271,17 @@ export default function RegisterPage() {
                   <Input
                     id="register-confirm"
                     type={showConfirm ? "text" : "password"}
+                    required
                     autoComplete="new-password"
                     placeholder="Confirm your password"
                     value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    onChange={(e) => {
+                      setConfirmPassword(e.target.value);
+                      clearError("confirm");
+                    }}
+                    onKeyDown={trackCapsLock}
+                    onKeyUp={trackCapsLock}
+                    onBlur={() => setCapsLock(false)}
                     aria-invalid={!!errors.confirm}
                     aria-describedby={errors.confirm ? "register-confirm-error" : undefined}
                     className="h-11 pr-11 pl-10"
