@@ -161,6 +161,7 @@ function ListingForm({
         <Textarea
           id="listing-description"
           required
+          minLength={10}
           rows={5}
           placeholder="Describe the item, its condition, and any flaws…"
           value={description}
@@ -175,7 +176,8 @@ function ListingForm({
             id="listing-price"
             type="number"
             required
-            min="0"
+            min="1"
+            max="100000000"
             step="any"
             placeholder="e.g. 28500"
             value={price}

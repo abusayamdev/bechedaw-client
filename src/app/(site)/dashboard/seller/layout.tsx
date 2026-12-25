@@ -58,7 +58,16 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
     );
   }
 
-  if (!user || user.role !== "seller") return null;
+  if (!user || user.role !== "seller") {
+    // Render a skeleton instead of null so this segment is not dropped
+    // from instant-navigation validation; the effect above redirects.
+    return (
+      <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:p-6 lg:p-8" aria-busy="true">
+        <Skeleton className="h-9 w-56" />
+        <Skeleton className="h-40 w-full" />
+      </div>
+    );
+  }
 
   const title = "Seller Dashboard";
 

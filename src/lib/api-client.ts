@@ -49,10 +49,17 @@ async function fetchEnvelope(path: string, init: RequestInit): Promise<ApiEnvelo
     success?: boolean;
     data?: unknown;
     meta?: ApiEnvelope<unknown>["meta"];
-    error?: { message?: string };
+    error?: {
+      message?: string;
+      details?: { field?: string; message?: string }[];
+    };
   } | null;
   if (!response.ok || !body?.success) {
-    throw new Error(body?.error?.message ?? "Request failed. Please try again.");
+    const fieldMessages = body?.error?.details
+      ?.map((d) => d.message)
+      .filter(Boolean)
+      .join(", ");
+    throw new Error(fieldMessages ?? body?.error?.message ?? "Request failed. Please try again.");
   }
   return { data: body.data, meta: body.meta };
 }

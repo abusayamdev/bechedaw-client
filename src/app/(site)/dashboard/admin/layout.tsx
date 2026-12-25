@@ -71,7 +71,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     );
   }
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:p-6 lg:p-8" aria-busy="true">
+        <Skeleton className="h-9 w-56" />
+        <Skeleton className="h-40 w-full" />
+      </div>
+    );
+  }
 
   if (user.role !== "admin") {
     return (
