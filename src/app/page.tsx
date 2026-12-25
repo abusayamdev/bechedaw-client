@@ -1,16 +1,15 @@
+import { Hero } from "@/components/home/hero";
+import { Container } from "@/components/layout/container";
+
 /**
- * Minimal placeholder (2026-12-25 cleanup): only the Navbar is kept
- * per owner instruction; the rest of the UI will be rebuilt later.
+ * Home page (in progress): Hero section only for now.
+ * Categories, featured listings, how-it-works, why-choose, testimonials
+ * and CTA sections follow in subsequent steps (HOME-002…007).
  */
 export default function HomePage() {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6">
-      <h1 className="text-3xl font-bold tracking-tight text-foreground">
-        Bechedaw.com
-      </h1>
-      <p className="mt-3 text-muted-foreground">
-        Navbar foundation only — the remaining pages will be built next.
-      </p>
-    </div>
+    <Container>
+      <Hero />
+    </Container>
   );
 }
