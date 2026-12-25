@@ -90,10 +90,10 @@ export default function AdminSellersPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Seller</TableHead>
-              <TableHead>Business</TableHead>
-              <TableHead>Email</TableHead>
+              <TableHead className="hidden sm:table-cell">Business</TableHead>
+              <TableHead className="hidden md:table-cell">Email</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Joined</TableHead>
+              <TableHead className="hidden md:table-cell">Joined</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -115,8 +115,8 @@ export default function AdminSellersPage() {
               rows.map((u) => (
                 <TableRow key={u._id}>
                   <TableCell className="font-medium">{u.name ?? "—"}</TableCell>
-                  <TableCell>{u.businessName ?? "—"}</TableCell>
-                  <TableCell>{u.email ?? "—"}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{u.businessName ?? "—"}</TableCell>
+                  <TableCell className="hidden md:table-cell">{u.email ?? "—"}</TableCell>
                   <TableCell>
                     {u.isBanned ? (
                       <Badge variant="danger">Banned</Badge>
@@ -126,7 +126,7 @@ export default function AdminSellersPage() {
                       </Badge>
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden md:table-cell">
                     {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—"}
                   </TableCell>
                 </TableRow>

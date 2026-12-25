@@ -263,7 +263,7 @@ export default function BrowseClient() {
         </div>
       )}
 
-      <div className="mt-8 flex items-center justify-between text-sm text-muted-foreground">
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <span>
           Page {page} of {totalPages}
         </span>

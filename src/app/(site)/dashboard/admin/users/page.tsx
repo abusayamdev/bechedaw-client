@@ -153,10 +153,10 @@ export default function AdminUsersPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Email</TableHead>
+              <TableHead className="hidden sm:table-cell">Email</TableHead>
               <TableHead>Role</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Joined</TableHead>
+              <TableHead className="hidden md:table-cell">Joined</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -179,7 +179,7 @@ export default function AdminUsersPage() {
               rows.map((u) => (
                 <TableRow key={u._id}>
                   <TableCell className="font-medium">{u.name ?? "—"}</TableCell>
-                  <TableCell>{u.email ?? "—"}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{u.email ?? "—"}</TableCell>
                   <TableCell>
                     <Badge variant={roleVariant(u.role)}>{u.role ?? "user"}</Badge>
                   </TableCell>
@@ -202,7 +202,7 @@ export default function AdminUsersPage() {
                       <span className="text-muted-foreground">Active</span>
                     )}
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden md:table-cell">
                     {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—"}
                   </TableCell>
                   <TableCell>
@@ -244,7 +244,7 @@ export default function AdminUsersPage() {
         </Table>
       </div>
 
-      <div className="flex items-center justify-between text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <span>
           Page {page} of {totalPages} · {total} users{search ? ` matching “${search}”` : ""}
         </span>

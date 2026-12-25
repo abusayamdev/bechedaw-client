@@ -58,7 +58,7 @@ function PopularCategories() {
             {error}
           </p>
         ) : cats === null ? (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-busy="true">
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6" aria-busy="true">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="aspect-[16/10] w-full" />
             ))}

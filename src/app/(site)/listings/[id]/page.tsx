@@ -99,7 +99,7 @@ export default function ListingDetailPage() {
             </div>
           </div>
           {images.length > 1 ? (
-            <div className="mt-3 flex gap-2">
+            <div className="mt-3 flex flex-wrap gap-2">
               {images.map((src, i) => (
                 <button
                   key={`${src}-${i}`}

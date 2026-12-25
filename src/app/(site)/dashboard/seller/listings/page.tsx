@@ -118,7 +118,7 @@ export default function SellerListingsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           New listings start as <strong>pending</strong> until an admin approves them.
         </p>
@@ -147,8 +147,8 @@ export default function SellerListingsPage() {
               <TableHead>Title</TableHead>
               <TableHead>Price</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead>Views</TableHead>
-              <TableHead>Created</TableHead>
+              <TableHead className="hidden sm:table-cell">Views</TableHead>
+              <TableHead className="hidden md:table-cell">Created</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -187,8 +187,8 @@ export default function SellerListingsPage() {
                       {l.isFeatured ? <Badge variant="highlight">Featured</Badge> : null}
                     </div>
                   </TableCell>
-                  <TableCell>{l.views ?? 0}</TableCell>
-                  <TableCell>{l.createdAt ? new Date(l.createdAt).toLocaleDateString() : "—"}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{l.views ?? 0}</TableCell>
+                  <TableCell className="hidden md:table-cell">{l.createdAt ? new Date(l.createdAt).toLocaleDateString() : "—"}</TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
                       <Button asChild size="sm" variant="outline">

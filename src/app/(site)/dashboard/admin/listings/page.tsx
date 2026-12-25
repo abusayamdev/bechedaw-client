@@ -160,8 +160,8 @@ export default function AdminListingsPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Listing</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Seller</TableHead>
+              <TableHead className="hidden sm:table-cell">Category</TableHead>
+              <TableHead className="hidden md:table-cell">Seller</TableHead>
               <TableHead>Price</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="text-right">Actions</TableHead>
@@ -202,8 +202,8 @@ export default function AdminListingsPage() {
                       </span>
                     </div>
                   </TableCell>
-                  <TableCell>{l.categoryName ?? "—"}</TableCell>
-                  <TableCell>{l.sellerName ?? "—"}</TableCell>
+                  <TableCell className="hidden sm:table-cell">{l.categoryName ?? "—"}</TableCell>
+                  <TableCell className="hidden md:table-cell">{l.sellerName ?? "—"}</TableCell>
                   <TableCell>{formatPrice(l.price, l.currency ?? "BDT")}</TableCell>
                   <TableCell>
                     <div className="flex gap-1.5">
