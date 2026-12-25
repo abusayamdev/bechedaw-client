@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Clock3 } from "lucide-react";
 
@@ -22,6 +23,7 @@ import {
 interface OwnListing {
   _id: string;
   title: string;
+  images?: string[];
   price: number;
   currency?: string;
   status: string;
@@ -166,7 +168,18 @@ export default function SellerListingsPage() {
             ) : (
               rows.map((l) => (
                 <TableRow key={l._id}>
-                  <TableCell className="max-w-56 font-medium whitespace-normal">{l.title}</TableCell>
+                  <TableCell className="max-w-72 font-medium whitespace-normal">
+                    <div className="flex items-center gap-3">
+                      <span className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-muted">
+                        {l.images?.[0] ? (
+                          <Image src={l.images[0]} alt="" fill sizes="48px" className="object-cover" />
+                        ) : (
+                          <span className="flex size-full items-center justify-center text-xs text-muted-foreground">No image</span>
+                        )}
+                      </span>
+                      <span>{l.title}</span>
+                    </div>
+                  </TableCell>
                   <TableCell>{formatPrice(l.price, l.currency ?? "BDT")}</TableCell>
                   <TableCell>
                     <div className="flex gap-1.5">

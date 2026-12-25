@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 
 import { apiFetch, apiFetchWithMeta } from "@/lib/api-client";
 import { formatPrice } from "@/lib/format";
@@ -19,6 +20,7 @@ import {
 interface AdminListing {
   _id: string;
   title: string;
+  images?: string[];
   price: number;
   currency?: string;
   status: string;
@@ -181,13 +183,24 @@ export default function AdminListingsPage() {
             ) : (
               rows.map((l) => (
                 <TableRow key={l._id}>
-                  <TableCell className="max-w-56 font-medium whitespace-normal">
-                    {l.title}
-                    {l.status === "rejected" && l.rejectionReason ? (
-                      <span className="block text-xs font-normal text-danger">
-                        Reason: {l.rejectionReason}
+                  <TableCell className="max-w-72 font-medium whitespace-normal">
+                    <div className="flex items-center gap-3">
+                      <span className="relative size-12 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-muted">
+                        {l.images?.[0] ? (
+                          <Image src={l.images[0]} alt="" fill sizes="48px" className="object-cover" />
+                        ) : (
+                          <span className="flex size-full items-center justify-center text-xs text-muted-foreground">No image</span>
+                        )}
                       </span>
-                    ) : null}
+                      <span>
+                        {l.title}
+                        {l.status === "rejected" && l.rejectionReason ? (
+                          <span className="block text-xs font-normal text-danger">
+                            Reason: {l.rejectionReason}
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
                   </TableCell>
                   <TableCell>{l.categoryName ?? "—"}</TableCell>
                   <TableCell>{l.sellerName ?? "—"}</TableCell>
