@@ -45,7 +45,7 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
     } else if (user?.role === "admin") {
       router.replace("/dashboard/admin");
     } else if (user?.role !== "seller") {
-      router.replace("/dashboard");
+      router.replace("/dashboard/user");
     }
   }, [isPending, data?.session, router, user?.role]);
 

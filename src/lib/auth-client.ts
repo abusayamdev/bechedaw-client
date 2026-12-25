@@ -17,7 +17,7 @@ export const authClient = createAuthClient({
 export function dashboardPathForRole(role?: string | null): string {
   if (role === "admin") return "/dashboard/admin";
   if (role === "seller") return "/dashboard/seller";
-  return "/dashboard";
+  return "/dashboard/user";
 }
 
 let cachedToken: { token: string; exp: number } | null = null;

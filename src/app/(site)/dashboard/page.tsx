@@ -29,6 +29,9 @@ export default function DashboardPage() {
     } else if (user?.role === "admin") {
       // Admins land on their own dashboard, not the generic one.
       router.replace("/dashboard/admin");
+    } else {
+      // The generic dashboard now lives under /dashboard/user.
+      router.replace("/dashboard/user");
     }
   }, [isPending, data?.session, router, user?.role]);
 
