@@ -1,36 +1,43 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Bechedaw.com — Client (Frontend Foundation)
 
-## Getting Started
+Community Buy & Sell Marketplace for pre-owned goods. This folder contains
+the Next.js frontend only; the Express backend lives in `../server` and the
+assignment-wide planning docs in `../project-planning`.
 
-First, run the development server:
+## Current state: design foundation
+
+Reusable UI only — no backend is connected yet and no application pages are
+built beyond the root route. The root route (`/`) is a **showcase page**
+rendering every shared component with labelled fixture data, plus
+`/preview/dashboard` demonstrating the dashboard shell. Real pages replace
+the showcase incrementally.
+
+- Design system: `../project-planning/UI_GUIDELINES.md`
+- Components: `src/components/ui` (primitives), `src/components/cards`,
+  `src/components/layout`, `src/components/feedback`
+- Brand tokens: `src/app/globals.css` (**provisional** — no Stitch/brand
+  asset exists in the repo yet; restyle by changing tokens only)
+
+## Tech stack
+
+Next.js (App Router) 16 + React 19 + TypeScript + Tailwind CSS v4 +
+Radix UI primitives (dialog/dropdown/toast/slot) + lucide-react icons.
+Versions are pinned in `package.json` / `package-lock.json`.
+
+## Scripts
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # development server
+npm run lint       # ESLint (eslint-config-next)
+npm run typecheck  # tsc --noEmit
+npm run build      # production build
+npm run start      # run the production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Frontend configuration uses `NEXT_PUBLIC_*` variables only (see
+`../project-planning/SYSTEM_ARCHITECTURE.md` §12). No secrets belong in this
+folder. Copy the names from `.env.example` when it is added with the auth
+integration; the foundation phase needs no environment variables.
