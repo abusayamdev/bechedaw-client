@@ -43,18 +43,19 @@ function Hero() {
       aria-labelledby="hero-heading"
       className="relative overflow-hidden bg-primary-soft/50"
     >
+      {/* Desktop: wide banner as full-bleed background (products right).
+          Below lg the same image renders as a block under the copy. */}
       <Image
         src="/images/heorimage.png"
         alt="Pre-owned sofa, laptop, smartphone, camera, headphones, shoe and bicycle"
         fill
         priority
         sizes="100vw"
-        className="object-cover object-[72%_center]"
+        className="hidden object-cover object-[68%_center] lg:block"
       />
-      {/* Readability overlay: stronger on mobile, left-to-right fade on lg */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-background/60 lg:bg-transparent lg:bg-gradient-to-r lg:from-background/70 lg:via-background/25 lg:to-transparent"
+        className="absolute inset-0 hidden lg:block lg:bg-gradient-to-r lg:from-background/70 lg:via-background/25 lg:to-transparent"
       />
 
       <Container className="relative py-8 sm:py-14 lg:py-16">
@@ -142,11 +143,24 @@ function Hero() {
             </ul>
           </div>
 
-          {/* Visual space (hero image shows through) + tag pill */}
-          <div className="relative min-h-[190px] sm:min-h-[320px] lg:min-h-[440px]">
+          {/* Visual: image block below copy on <lg; desktop shows the
+              full-bleed background through this spacer. */}
+          <div className="relative mt-2 lg:mt-0 lg:min-h-[440px]">
             <div
               aria-hidden="true"
-              className="absolute top-0 right-2 flex -rotate-6 items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-lg sm:right-6 sm:px-4 sm:py-2"
+              className="relative h-52 overflow-hidden rounded-xl shadow-sm sm:h-64 lg:hidden"
+            >
+              <Image
+                src="/images/heorimage.png"
+                alt=""
+                sizes="100vw"
+                fill
+                className="object-cover object-[70%_center]"
+              />
+            </div>
+            <div
+              aria-hidden="true"
+              className="absolute top-3 right-3 flex -rotate-6 items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-lg sm:px-4 sm:py-2 lg:top-0 lg:right-6"
             >
               <Recycle className="size-5 shrink-0 text-primary sm:size-6" aria-hidden="true" />
               <span className="text-xs leading-tight font-bold text-foreground sm:text-sm">
