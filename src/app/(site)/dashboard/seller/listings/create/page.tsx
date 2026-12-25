@@ -4,11 +4,13 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 
 import { apiFetch } from "@/lib/api-client";
+import { useToast } from "@/components/ui/toast";
 import { ListingForm, type ListingFormValues } from "@/components/listings/listing-form";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function CreateListingPage() {
   const router = useRouter();
+  const { toast } = useToast();
   const [categories, setCategories] = React.useState<{ _id: string; name: string }[]>([]);
 
   React.useEffect(() => {
@@ -21,6 +23,11 @@ export default function CreateListingPage() {
     await apiFetch("/listings", {
       method: "POST",
       body: JSON.stringify(values),
+    });
+    toast({
+      title: "Listing submitted for review",
+      description: "It goes public once an admin approves it.",
+      variant: "success",
     });
     router.push("/dashboard/seller/listings");
   }

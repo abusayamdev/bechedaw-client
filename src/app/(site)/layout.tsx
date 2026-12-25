@@ -1,4 +1,5 @@
 import { SiteChrome } from "@/components/layout/site-chrome";
+import { ToastProvider } from "@/components/ui/toast";
 
 /**
  * Site chrome for public/app pages. Auth screens (e.g. /login) live
@@ -9,5 +10,9 @@ export default function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <SiteChrome>{children}</SiteChrome>;
+  return (
+    <ToastProvider>
+      <SiteChrome>{children}</SiteChrome>
+    </ToastProvider>
+  );
 }
