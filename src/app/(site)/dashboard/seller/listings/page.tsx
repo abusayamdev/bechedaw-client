@@ -50,6 +50,7 @@ export default function SellerListingsPage() {
   const [rows, setRows] = React.useState<OwnListing[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [notice, setNotice] = React.useState("");
+  const [noticeKind, setNoticeKind] = React.useState<"info" | "error">("info");
   const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null);
 
   const load = React.useCallback(async () => {
@@ -68,11 +69,13 @@ export default function SellerListingsPage() {
     let cancelled = false;
     (async () => {
       try {
-        const { data } = await apiFetchWithMeta<OwnListing[]>("/seller/listings?page=1&limit=50");
+        const { data } = await apiFetchWithMeta<OwnListing[]>("/listings/seller/listings?page=1&limit=50");
         if (!cancelled) setRows(Array.isArray(data) ? data : []);
       } catch (e) {
-        if (!cancelled)
+        if (!cancelled) {
+          setNoticeKind("error");
           setNotice(e instanceof Error ? e.message : "Could not load your listings.");
+        }
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -86,10 +89,12 @@ export default function SellerListingsPage() {
     setNotice("");
     try {
       await apiFetch(`/listings/${id}`, { method: "DELETE" });
+      setNoticeKind("info");
       setNotice("Listing removed. Past orders keep their records.");
       setConfirmDeleteId(null);
       await load();
     } catch (e) {
+      setNoticeKind("error");
       setNotice(e instanceof Error ? e.message : "Could not delete this listing.");
     }
   }
@@ -121,7 +126,14 @@ export default function SellerListingsPage() {
       </div>
 
       {notice ? (
-        <p role="status" className="rounded-lg border border-info/30 bg-info-soft px-3 py-2.5 text-sm text-foreground">
+        <p
+          role="status"
+          className={
+            noticeKind === "error"
+              ? "rounded-lg border border-danger/30 bg-danger-soft px-3 py-2.5 text-sm text-foreground"
+              : "rounded-lg border border-info/30 bg-info-soft px-3 py-2.5 text-sm text-foreground"
+          }
+        >
           {notice}
         </p>
       ) : null}

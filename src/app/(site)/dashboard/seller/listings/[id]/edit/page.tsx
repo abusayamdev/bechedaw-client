@@ -23,7 +23,7 @@ export default function EditListingPage() {
       try {
         const [cats, mine] = await Promise.all([
           apiFetch<{ _id: string; name: string }[]>("/categories"),
-          apiFetchWithMeta<ListingCardData[]>("/seller/listings?page=1&limit=50"),
+          apiFetchWithMeta<ListingCardData[]>("/listings/seller/listings?page=1&limit=50"),
         ]);
         if (cancelled) return;
         setCategories(Array.isArray(cats) ? cats : []);
