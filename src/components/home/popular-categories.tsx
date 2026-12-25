@@ -39,10 +39,10 @@ function PopularCategories() {
               id="popular-categories-heading"
               className="text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl"
             >
-              Popular categories
+              Popular Categories
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Browse pre-owned items by category.
+              Browse curated second-hand essentials from verified local sellers.
             </p>
           </div>
           <Button asChild variant="outline">
@@ -68,7 +68,7 @@ function PopularCategories() {
             Categories will appear here once the admin adds them.
           </p>
         ) : (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             {cats.map((c) => (
               <CategoryCard key={c._id} category={c} />
             ))}

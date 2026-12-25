@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MapPin, Sparkles } from "lucide-react";
+import { BadgeCheck, MapPin, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/format";
@@ -43,6 +43,28 @@ export interface ListingCardData {
   isFeatured?: boolean;
   sellerName?: string;
   views?: number;
+  createdAt?: string;
+}
+
+function timeAgo(iso?: string): string {
+  if (!iso) return "";
+  const diffMs = Date.now() - new Date(iso).getTime();
+  const days = Math.floor(diffMs / 86_400_000);
+  if (days <= 0) return "Today";
+  if (days === 1) return "Yesterday";
+  if (days < 30) return `${days}d ago`;
+  return new Date(iso).toLocaleDateString();
+}
+
+function initials(name?: string): string {
+  if (!name) return "?";
+  return name
+    .split(" ")
+    .map((p) => p[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 }
 
 /**
@@ -82,31 +104,27 @@ function ListingCard({
             />
           </Link>
         ) : null}
-        <div className="absolute top-3 left-3 flex gap-2">
-          <Badge variant={conditionVariant[listing.condition]}>
-            {conditionLabels[listing.condition]}
-          </Badge>
-          {listing.isFeatured ? (
+        {listing.isFeatured ? (
+          <div className="absolute top-3 left-3">
             <Badge variant="highlight">
               <Sparkles aria-hidden="true" />
               Featured
             </Badge>
-          ) : null}
-        </div>
+          </div>
+        ) : null}
       </div>
 
       <CardContent className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            {listing.categoryName ?? "Listing"}
-          </span>
-          <span className="inline-flex items-center gap-1 text-xs whitespace-nowrap text-muted-foreground">
-            <MapPin className="size-3.5" aria-hidden="true" />
-            {listing.location}
-          </span>
+          <p className="font-mono text-lg font-bold text-primary tabular-nums">
+            {formatPrice(listing.price, listing.currency ?? "BDT")}
+          </p>
+          <Badge variant={conditionVariant[listing.condition]}>
+            {conditionLabels[listing.condition]}
+          </Badge>
         </div>
 
-        <h3 className="line-clamp-2 text-lg font-bold tracking-tight text-foreground">
+        <h3 className="line-clamp-2 text-base font-bold tracking-tight text-foreground">
           <Link
             href={href}
             className="rounded-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -115,15 +133,47 @@ function ListingCard({
           </Link>
         </h3>
 
+        <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+          <MapPin className="size-3.5 shrink-0" aria-hidden="true" />
+          <span className="truncate">{listing.location}</span>
+          {listing.categoryName ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="truncate">{listing.categoryName}</span>
+            </>
+          ) : null}
+        </p>
+
         <p className="line-clamp-2 text-sm text-muted-foreground">
           {listing.description}
         </p>
 
         <div className="mt-auto pt-2">
-          <p className="text-lg font-bold text-primary">
-            {formatPrice(listing.price, listing.currency ?? "BDT")}
-          </p>
-          <Button asChild variant="outline" className="mt-2 w-full">
+          <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
+            <span className="flex min-w-0 items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary-soft text-[10px] font-bold text-primary"
+              >
+                {initials(listing.sellerName)}
+              </span>
+              <span className="truncate text-sm text-foreground">
+                {listing.sellerName ?? "Verified seller"}
+              </span>
+              {listing.sellerName ? (
+                <BadgeCheck
+                  className="size-3.5 shrink-0 text-primary"
+                  aria-label="Verified seller"
+                />
+              ) : null}
+            </span>
+            {listing.createdAt ? (
+              <span className="shrink-0 text-xs text-muted-foreground">
+                {timeAgo(listing.createdAt)}
+              </span>
+            ) : null}
+          </div>
+          <Button asChild variant="outline" className="mt-3 w-full">
             <Link href={href}>View details</Link>
           </Button>
         </div>

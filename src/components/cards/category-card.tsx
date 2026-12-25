@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -38,7 +37,7 @@ function CategoryCard({
         className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         aria-label={`Browse ${category.name} listings`}
       >
-        <div className="relative aspect-[16/9] w-full shrink-0 overflow-hidden bg-primary-soft">
+        <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-primary-soft">
           {category.image ? (
             <Image
               src={category.image}
@@ -56,23 +55,17 @@ function CategoryCard({
             </span>
           )}
         </div>
-        <CardContent className="flex flex-1 flex-col gap-1.5 p-4">
-          <h3 className="text-lg font-bold tracking-tight text-foreground">
+        <CardContent className="flex flex-1 flex-col gap-1 p-4">
+          <h3 className="text-base font-bold tracking-tight text-foreground transition-colors group-hover:text-primary">
             {category.name}
           </h3>
-          {category.description ? (
-            <p className="line-clamp-2 text-sm text-muted-foreground">
-              {category.description}
-            </p>
-          ) : null}
-          <span className="mt-auto inline-flex items-center gap-1.5 pt-2 text-sm font-medium text-primary">
+          <span className="text-sm text-muted-foreground tabular-nums">
             {typeof category.listingCount === "number"
-              ? `Browse ${category.listingCount} listing${category.listingCount === 1 ? "" : "s"}`
+              ? `${category.listingCount.toLocaleString()} ads`
               : "Browse listings"}
-            <ArrowRight
-              aria-hidden="true"
-              className="size-4 transition-transform motion-safe:group-hover:translate-x-0.5"
-            />
+          </span>
+          <span className="sr-only">
+            {category.description ?? ""}
           </span>
         </CardContent>
       </Link>
