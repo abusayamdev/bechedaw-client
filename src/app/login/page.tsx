@@ -126,11 +126,11 @@ export default function LoginPage() {
           className="relative mt-6 h-44 overflow-hidden sm:h-56 lg:mt-10 lg:h-72"
         >
           <Image
-            src="/images/heorimage.png"
+            src="/images/auth_screen.png"
             alt=""
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-cover object-[68%_center]"
+            className="object-contain drop-shadow-xl"
           />
         </div>
 
