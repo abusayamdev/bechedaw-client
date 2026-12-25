@@ -9,7 +9,7 @@ import { ListingCard, ListingCardSkeleton, type ListingCardData } from "@/compon
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/layout/container";
 
-/** Featured listings (HOME-002): dynamic, skeleton + empty states. */
+/** Featured listings from the API, with skeleton and empty states. */
 function FeaturedSection() {
   const [rows, setRows] = React.useState<ListingCardData[] | null>(null);
   const [error, setError] = React.useState("");

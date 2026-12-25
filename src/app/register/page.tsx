@@ -34,9 +34,9 @@ import { cn } from "@/lib/utils";
 /**
  * Register screen — same split layout as Login (brand panel + form card
  * on desktop; centered logo, card form and collage foot on mobile).
- * UI-only for now: validates locally (AUT-003 password rule + confirm
- * match) and explains backend auth arrives in Prompt 08. Role intent
- * (buy/sell) maps server-side later (BR-CORE-04).
+ * Validates on the client first, then calls the register API.
+ * The server checks the password rule again and maps buy/sell
+ * intent to role/sellerStatus — clients never set the role.
  */
 export default function RegisterPage() {
   const [name, setName] = React.useState("");

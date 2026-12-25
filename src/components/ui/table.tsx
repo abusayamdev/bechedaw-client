@@ -5,7 +5,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * shadcn/ui Table (official implementation). Wrap in a scrollable
+ * shadcn/ui Table. Wrap in a scrollable
  * container on small screens so tables stay usable (XCUT-007).
  */
 const Table = React.forwardRef<

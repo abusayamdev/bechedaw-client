@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 /**
  * Seller overview (inside the seller layout/shell). Approval status is
  * shown for pending/rejected sellers; approved sellers see their account.
- * Full seller metrics land in Prompt 15.
+ * Full seller metrics will be added with the seller dashboard pages.
  */
 export default function SellerOverviewPage() {
   const router = useRouter();

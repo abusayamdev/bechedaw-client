@@ -7,7 +7,7 @@ import { CheckIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * shadcn/ui Checkbox (official implementation, Radix primitive).
+ * shadcn/ui Checkbox built on Radix. Pair with a Label via htmlFor.
  * Pair with <Label htmlFor>; keyboard/space toggling is built in.
  */
 const Checkbox = React.forwardRef<

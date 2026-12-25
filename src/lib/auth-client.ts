@@ -6,7 +6,7 @@ import { jwtClient } from "better-auth/client/plugins";
  * Better Auth must be installed in both projects).
  * baseURL = Express API origin; the httpOnly session cookie minted by
  * /api/auth/* authenticates browser calls, and the JWT plugin mints
- * short-lived Bearer tokens for our own /api/v1 APIs (ADR-003/004).
+ * short-lived Bearer tokens for our own /api/v1 APIs.
  */
 export const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000",

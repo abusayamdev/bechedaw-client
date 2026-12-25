@@ -1,15 +1,13 @@
 import { FeaturedSection } from "@/components/home/featured-section";
 import { Hero } from "@/components/home/hero";
+import { PopularCategories } from "@/components/home/popular-categories";
 
-/**
- * Home page (in progress): Hero section only for now.
- * Categories, featured listings, how-it-works, why-choose, testimonials
- * and CTA sections follow in subsequent steps (HOME-002…007).
- */
+// Home page: hero first, more sections are added below it as they are built.
 export default function HomePage() {
   return (
     <>
       <Hero />
+      <PopularCategories />
       <FeaturedSection />
     </>
   );

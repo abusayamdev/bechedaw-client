@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 /**
- * Footer newsletter signup — UI ONLY per blueprint (LAY-004, GAP-030):
+ * Footer newsletter signup. Frontend only for now — nothing is stored yet:
  * validates locally and confirms inline; it intentionally persists nothing
  * and calls no backend. Built from shadcn/ui Input + Button + Label.
  * Replace submit handling when a real endpoint exists.

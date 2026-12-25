@@ -20,7 +20,8 @@ import { Separator } from "@/components/ui/separator";
 import { Container } from "@/components/layout/container";
 
 /**
- * Home hero (HOME-001), matching the approved reference design.
+ * Home hero. The banner image already has empty space on the left;
+ * the copy sits there and the products show on the right.
  * Uses the supplied wide banner image (public/images/heorimage.png):
  * products sit on the right of the image, copy over its empty left field.
  * No platform statistics or listings are invented.

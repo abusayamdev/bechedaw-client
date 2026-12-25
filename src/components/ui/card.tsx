@@ -3,9 +3,8 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * shadcn/ui Card (new-york style, official implementation adapted to
- * the project tokens). Composed of Card/Header/Title/Description/
- * Content/Footer parts; use for grouped content panels and cards.
+ * shadcn/ui Card for grouping related content.
+ * Compose with Header/Title/Description/Content/Footer as needed.
  */
 function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (

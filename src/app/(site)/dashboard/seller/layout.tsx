@@ -28,7 +28,7 @@ const navItems: DashboardNavItem[] = [
  * Seller area guard (client-side UX): guests → /login, admin → admin
  * dashboard, buyer → /dashboard. Backend re-verifies on every API call.
  * Pending/rejected sellers may enter this layout; their pages show the
- * approval status instead of seller tools (SEL-001).
+ * approval status instead of seller tools.
  */
 export default function SellerLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();

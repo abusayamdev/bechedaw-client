@@ -7,7 +7,7 @@ import { CircleIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * shadcn/ui RadioGroup (official implementation, Radix primitive).
+ * shadcn/ui RadioGroup built on Radix.
  * Group options inside a fieldset/legend; each item needs a <Label htmlFor>.
  */
 const RadioGroup = React.forwardRef<

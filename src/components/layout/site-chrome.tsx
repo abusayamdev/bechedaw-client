@@ -10,7 +10,7 @@ import { Navbar, type NavbarUser } from "@/components/layout/navbar";
 /**
  * Session-aware site chrome for app pages: reads the Better Auth
  * session and feeds the Navbar its user (display only — the backend
- * re-verifies every request, BR-CORE-01). Auth screens live outside
+ * re-verifies every request). Auth screens live outside
  * the (site) group and render without this chrome.
  */
 function SiteChrome({ children }: { children: React.ReactNode }) {

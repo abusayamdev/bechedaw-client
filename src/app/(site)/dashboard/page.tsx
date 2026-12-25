@@ -11,9 +11,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Container } from "@/components/layout/container";
 
 /**
- * Minimal protected dashboard (Prompt 08): proves the session survives
- * reloads and guards the route client-side. Role-specific dashboards
- * (user/seller/admin) replace this in later prompts.
+ * Shared landing page after login. Redirects guests to /login and
+ * admins to /dashboard/admin; buyers/sellers see their account here.
  */
 export default function DashboardPage() {
   const router = useRouter();

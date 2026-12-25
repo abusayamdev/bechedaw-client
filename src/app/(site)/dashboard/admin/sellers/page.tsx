@@ -75,7 +75,7 @@ export default function AdminSellersPage() {
           <option value="rejected">Rejected</option>
         </select>
         <p className="text-xs text-muted-foreground">
-          Application review (documents) arrives with Prompt 12.
+          Application review (documents) arrives with seller applications.
         </p>
       </div>
 

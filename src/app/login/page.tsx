@@ -26,8 +26,8 @@ import { Logo } from "@/components/layout/logo";
 
 /**
  * Login screen (reference-matched split layout).
- * UI-only for now: validates locally and explains that sign-in connects
- * with the backend in Prompt 08 — no fake authentication is simulated.
+ * Validates locally, then signs in through Better Auth and
+ * sends the user to the home page.
  */
 export default function LoginPage() {
   const [email, setEmail] = React.useState("");
