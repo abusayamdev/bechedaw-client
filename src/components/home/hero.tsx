@@ -55,7 +55,7 @@ function Hero() {
       />
       <div
         aria-hidden="true"
-        className="absolute inset-0 hidden lg:block lg:bg-gradient-to-r lg:from-background/70 lg:via-background/25 lg:to-transparent"
+        className="absolute inset-0 hidden lg:block lg:bg-gradient-to-r lg:from-background/80 lg:via-background/45 lg:to-transparent"
       />
 
       <Container className="relative py-8 sm:py-14 lg:py-16">
@@ -95,7 +95,7 @@ function Hero() {
               </span>
             </h1>
 
-            <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
+            <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg lg:max-w-sm">
               Buy and sell pre-owned products with ease. Discover great deals
               from people in your community.
             </p>
@@ -112,7 +112,7 @@ function Hero() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="w-full bg-white/80 sm:w-auto"
+                className="w-full bg-white sm:w-auto"
               >
                 <Link href="/register">
                   <Tag aria-hidden="true" />
@@ -121,7 +121,7 @@ function Hero() {
               </Button>
             </div>
 
-            <ul className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-foreground sm:mt-8 sm:gap-x-5 sm:divide-x sm:divide-border">
+            <ul className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium whitespace-nowrap text-foreground sm:mt-8 sm:gap-x-5 sm:divide-x sm:divide-border lg:flex-nowrap lg:text-[13px] xl:text-sm">
               <li className="flex items-center gap-1.5 sm:pr-5">
                 <ShieldCheck
                   className="size-4.5 text-primary"
