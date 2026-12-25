@@ -1,6 +1,6 @@
 "use client";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient, dashboardPathForRole } from "@/lib/auth-client";
 import { Footer } from "@/components/layout/footer";
 import { Navbar, type NavbarUser } from "@/components/layout/navbar";
 
@@ -28,6 +28,7 @@ function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
     <>
       <Navbar
+        dashboardHref={dashboardPathForRole(sessionUser?.role)}
         user={user}
         onLogout={() => {
           void authClient.signOut();

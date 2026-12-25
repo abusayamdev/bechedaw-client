@@ -24,10 +24,14 @@ export default function DashboardPage() {
     | undefined;
 
   React.useEffect(() => {
-    if (!isPending && !data?.session) {
+    if (isPending) return;
+    if (!data?.session) {
       router.replace("/login");
+    } else if (user?.role === "admin") {
+      // Admins land on their own dashboard, not the generic one.
+      router.replace("/dashboard/admin");
     }
-  }, [isPending, data?.session, router]);
+  }, [isPending, data?.session, router, user?.role]);
 
   if (isPending) {
     return (

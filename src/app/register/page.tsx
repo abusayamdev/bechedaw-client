@@ -27,7 +27,7 @@ import { Separator } from "@/components/ui/separator";
 import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 import { AuthMobileFoot } from "@/components/auth/auth-mobile-foot";
 import { GoogleIcon } from "@/components/auth/social-icons";
-import { authClient } from "@/lib/auth-client";
+import { authClient, dashboardPathForRole } from "@/lib/auth-client";
 import { Logo } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 
@@ -123,17 +123,20 @@ export default function RegisterPage() {
         setNotice(body?.error?.message ?? "Could not create your account.");
         return;
       }
-      const { error } = await authClient.signIn.email({
+      const result = await authClient.signIn.email({
         email: email.trim(),
         password,
       });
-      if (error) {
+      if (result.error) {
         setNoticeKind("info");
         setNotice("Account created — please log in.");
         router.push("/login");
         return;
       }
-      router.push("/dashboard");
+      const signedInUser = result.data?.user as
+        | (typeof result.data.user & { role?: string })
+        | undefined;
+      router.push(dashboardPathForRole(signedInUser?.role));
     } catch {
       setNoticeKind("error");
       setNotice("Could not reach the server. Please try again.");

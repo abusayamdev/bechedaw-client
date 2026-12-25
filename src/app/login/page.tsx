@@ -21,7 +21,7 @@ import { Separator } from "@/components/ui/separator";
 import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 import { AuthMobileFoot } from "@/components/auth/auth-mobile-foot";
 import { GoogleIcon } from "@/components/auth/social-icons";
-import { authClient } from "@/lib/auth-client";
+import { authClient, dashboardPathForRole } from "@/lib/auth-client";
 import { Logo } from "@/components/layout/logo";
 
 /**
@@ -56,17 +56,20 @@ export default function LoginPage() {
     setNotice("");
     setSubmitting(true);
     try {
-      const { error } = await authClient.signIn.email({
+      const result = await authClient.signIn.email({
         email: email.trim(),
         password,
         rememberMe: remember,
       });
-      if (error) {
+      if (result.error) {
         setNoticeKind("error");
-        setNotice(error.message ?? "Invalid email or password.");
+        setNotice(result.error.message ?? "Invalid email or password.");
         return;
       }
-      router.push("/dashboard");
+      const signedInUser = result.data?.user as
+        | (typeof result.data.user & { role?: string })
+        | undefined;
+      router.push(dashboardPathForRole(signedInUser?.role));
     } catch {
       setNoticeKind("error");
       setNotice("Could not reach the server. Please try again.");

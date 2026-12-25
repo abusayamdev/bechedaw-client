@@ -68,6 +68,8 @@ export interface NavbarProps {
   registerHref?: string;
   /** Real sign-out supplied by the auth layer when integrated. */
   onLogout?: () => void;
+  /** Role-based dashboard destination (admin/seller/user). Default "/dashboard". */
+  dashboardHref?: string;
 }
 
 function SearchForm({
@@ -127,6 +129,7 @@ function Navbar({
   loginHref = "/login",
   registerHref = "/register",
   onLogout,
+  dashboardHref = "/dashboard",
 }: NavbarProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = React.useState(false);
@@ -209,7 +212,7 @@ function Navbar({
                   <DropdownMenuLabel>{user.name}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link href="/dashboard">
+                    <Link href={dashboardHref}>
                       <LayoutDashboard aria-hidden="true" /> Dashboard
                     </Link>
                   </DropdownMenuItem>

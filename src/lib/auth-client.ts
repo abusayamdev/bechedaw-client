@@ -13,6 +13,13 @@ export const authClient = createAuthClient({
   plugins: [jwtClient()],
 });
 
+/** Role-based landing page after login / from the Dashboard menu item. */
+export function dashboardPathForRole(role?: string | null): string {
+  if (role === "admin") return "/dashboard/admin";
+  if (role === "seller") return "/dashboard/seller";
+  return "/dashboard";
+}
+
 let cachedToken: { token: string; exp: number } | null = null;
 
 function tokenExpiry(token: string): number {
