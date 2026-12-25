@@ -8,9 +8,27 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
  * the standard success envelope. Throws Error(message) on failure so
  * callers can surface the server's user-safe message.
  */
+export interface ApiEnvelope<T> {
+  data: T;
+  meta?: { page?: number; limit?: number; total?: number; totalPages?: number };
+}
+
+export async function apiFetchWithMeta<T>(
+  path: string,
+  init: RequestInit = {},
+): Promise<ApiEnvelope<T>> {
+  const body = await fetchEnvelope(path, init);
+  return body as ApiEnvelope<T>;
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const body = await fetchEnvelope(path, init);
+  return body.data as T;
+}
+
+async function fetchEnvelope(path: string, init: RequestInit): Promise<ApiEnvelope<unknown>> {
   async function doFetch(token: string | null): Promise<Response> {
-    return fetch(`${API_BASE}${path}`, {
+    return fetch(`${API_BASE}/api/v1${path}`, {
       ...init,
       headers: {
         ...(init.body ? { "content-type": "application/json" } : {}),
@@ -27,11 +45,12 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
 
   const body = (await response.json().catch(() => null)) as {
     success?: boolean;
-    data?: T;
+    data?: unknown;
+    meta?: ApiEnvelope<unknown>["meta"];
     error?: { message?: string };
   } | null;
   if (!response.ok || !body?.success) {
     throw new Error(body?.error?.message ?? "Request failed. Please try again.");
   }
-  return body.data as T;
+  return { data: body.data, meta: body.meta };
 }
