@@ -8,6 +8,8 @@ const nextConfig: NextConfig = {
     // when that decision lands; never widen to "**".
     remotePatterns: [
       { protocol: "https", hostname: "images.unsplash.com" },
+      // ImgBB uploads (category/listing images via /api/v1/uploads/images)
+      { protocol: "https", hostname: "i.ibb.co" },
     ],
   },
   cacheComponents: true,
