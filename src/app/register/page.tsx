@@ -321,7 +321,7 @@ export default function RegisterPage() {
                           <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
                           {label}
                         </span>
-                        <span className="block truncate text-xs text-muted-foreground">
+                        <span className="block text-xs leading-tight text-muted-foreground">
                           {hint}
                         </span>
                       </span>
@@ -351,7 +351,7 @@ export default function RegisterPage() {
               <Separator className="flex-1" />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
               <Button
                 type="button"
                 variant="outline"
