@@ -1,6 +1,9 @@
+"use client";
+
+import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, MapPin, Sparkles } from "lucide-react";
+import { BadgeCheck, Heart, MapPin, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/format";
@@ -80,6 +83,9 @@ function ListingCard({
   className?: string;
 }) {
   const href = `/listings/${listing._id}`;
+  // Local wishlist toggle only — saving to the account wishlist backend
+  // arrives with the buyer dashboard (note in UI_GUIDELINES).
+  const [saved, setSaved] = React.useState(false);
   const image = listing.images?.[0];
   return (
     <Card
@@ -112,6 +118,18 @@ function ListingCard({
             </Badge>
           </div>
         ) : null}
+        <button
+          type="button"
+          aria-pressed={saved}
+          aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
+          onClick={() => setSaved((v) => !v)}
+          className="absolute top-3 right-3 z-10 flex size-8 items-center justify-center rounded-full border border-border bg-white shadow-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <Heart
+            aria-hidden="true"
+            className={saved ? "size-4 fill-danger text-danger" : "size-4 text-muted-foreground"}
+          />
+        </button>
       </div>
 
       <CardContent className="flex flex-1 flex-col gap-2 p-4">

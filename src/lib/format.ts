@@ -2,7 +2,11 @@ const priceFormatter = new Intl.NumberFormat("en-BD", {
   maximumFractionDigits: 0,
 });
 
-/** Format a marketplace price for display, e.g. 30000 -> "BDT 30,000". Display only. */
+/**
+ * Format a price for display: 30000 -> "৳ 30,000" for BDT (the common
+ * local shorthand used across listing cards). Display only.
+ */
 export function formatPrice(value: number, currency = "BDT"): string {
-  return `${currency} ${priceFormatter.format(value)}`;
+  const symbol = currency === "BDT" ? "৳" : currency;
+  return `${symbol} ${priceFormatter.format(value)}`;
 }

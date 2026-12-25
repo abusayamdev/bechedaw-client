@@ -47,7 +47,7 @@ function FeaturedSection() {
         : rows.filter((r) => r.categoryName === activeCategory);
 
   return (
-    <section aria-labelledby="featured-heading" className="bg-surface py-12 sm:py-16">
+    <section aria-labelledby="featured-heading" className="bg-primary-soft/40 py-12 sm:py-16">
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

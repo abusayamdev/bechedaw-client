@@ -6,7 +6,6 @@ import { ArrowRight } from "lucide-react";
 
 import { apiFetch } from "@/lib/api-client";
 import { CategoryCard, type CategoryCardData } from "@/components/cards/category-card";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Container } from "@/components/layout/container";
 
@@ -45,12 +44,13 @@ function PopularCategories() {
               Browse curated second-hand essentials from verified local sellers.
             </p>
           </div>
-          <Button asChild variant="outline">
-            <Link href="/categories">
-              All categories
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </Button>
+          <Link
+            href="/categories"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:rounded-sm"
+          >
+            View all categories
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
         </div>
 
         {error ? (
