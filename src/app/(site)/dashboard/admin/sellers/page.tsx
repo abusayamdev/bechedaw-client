@@ -2,8 +2,9 @@
 
 import * as React from "react";
 
-import { apiFetchWithMeta } from "@/lib/api-client";
+import { apiFetch, apiFetchWithMeta } from "@/lib/api-client";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -24,14 +25,29 @@ interface SellerUser {
   createdAt?: string;
 }
 
+interface Application {
+  _id: string;
+  userId: string;
+  userName?: string | null;
+  userEmail?: string | null;
+  businessName: string;
+  businessDescription: string;
+  nidOrDocument?: string | null;
+  status: string;
+  rejectionReason?: string | null;
+  createdAt: string;
+}
+
 const statusVariant = (s?: string) =>
   s === "approved" ? "success" : s === "pending" ? "warning" : "danger";
 
 export default function AdminSellersPage() {
   const [rows, setRows] = React.useState<SellerUser[]>([]);
+  const [apps, setApps] = React.useState<Application[] | null>(null);
   const [status, setStatus] = React.useState("");
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState("");
+  const [notice, setNotice] = React.useState("");
 
   React.useEffect(() => {
     let cancelled = false;
@@ -48,10 +64,40 @@ export default function AdminSellersPage() {
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
+    apiFetch<Application[]>("/admin/sellers/applications?status=pending")
+      .then((data) => {
+        if (!cancelled) setApps(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (!cancelled) setApps([]);
+      });
     return () => {
       cancelled = true;
     };
   }, [status]);
+
+  async function reviewApplication(id: string, action: "approve" | "reject") {
+    setNotice("");
+    let reason = "";
+    if (action === "reject") {
+      reason = window.prompt("Rejection reason (required):") ?? "";
+      if (!reason.trim()) {
+        setNotice("A rejection reason is required.");
+        return;
+      }
+    }
+    try {
+      await apiFetch(`/admin/sellers/applications/${id}/${action}`, {
+        method: "POST",
+        body: action === "reject" ? JSON.stringify({ reason: reason.trim() }) : undefined,
+      });
+      setNotice(`Application ${action}d.`);
+      setApps((prev) => (prev ?? []).filter((a) => a._id !== id));
+      setLoading(true);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Review failed.");
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -79,10 +125,68 @@ export default function AdminSellersPage() {
         </p>
       </div>
 
-      {error ? (
-        <p role="alert" className="rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-foreground">
-          {error}
+      {error || notice ? (
+        <p
+          role="alert"
+          className={
+            error
+              ? "rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-foreground"
+              : "rounded-lg border border-info/30 bg-info-soft px-4 py-3 text-sm text-foreground"
+          }
+        >
+          {error || notice}
         </p>
+      ) : null}
+
+      {apps !== null && apps.length > 0 ? (
+        <div className="rounded-xl border border-border bg-surface shadow-sm">
+          <div className="border-b border-border px-4 py-3">
+            <h2 className="font-semibold">Pending applications</h2>
+          </div>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Applicant</TableHead>
+                <TableHead className="hidden sm:table-cell">Business</TableHead>
+                <TableHead className="hidden md:table-cell">Document</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {apps.map((a) => (
+                <TableRow key={a._id}>
+                  <TableCell className="max-w-40 font-medium whitespace-normal">
+                    {a.userName ?? "—"}
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {a.userEmail ?? ""}
+                    </span>
+                  </TableCell>
+                  <TableCell className="hidden max-w-48 whitespace-normal sm:table-cell">
+                    {a.businessName}
+                    <span className="block text-xs text-muted-foreground">{a.businessDescription}</span>
+                  </TableCell>
+                  <TableCell className="hidden md:table-cell">
+                    {a.nidOrDocument === "stored" ? (
+                      <Badge variant="secondary">document attached</Badge>
+                    ) : (
+                      "—"
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex flex-wrap justify-end gap-1.5">
+                      <Button size="sm" onClick={() => void reviewApplication(a._id, "approve")}>
+                        Approve
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => void reviewApplication(a._id, "reject")}>
+                        Reject
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
       ) : null}
 
       <div className="rounded-xl border border-border bg-surface shadow-sm">
