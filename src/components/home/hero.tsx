@@ -20,21 +20,11 @@ import { Separator } from "@/components/ui/separator";
 import { Container } from "@/components/layout/container";
 
 /**
- * Home hero (HOME-001), matching the approved reference design:
- * left-aligned copy over a mint field with a diagonal green panel,
- * transparent product cutouts collaged on the right (public/images),
- * and a full-width pill search bar below. Decorative collage images
- * are aria-hidden; no platform statistics or listings are invented.
+ * Home hero (HOME-001), matching the approved reference design.
+ * Uses the supplied wide banner image (public/images/heorimage.png):
+ * products sit on the right of the image, copy over its empty left field.
+ * No platform statistics or listings are invented.
  */
-const IMG = {
-  sofa: "/images/a_clean_product_photo_of_a_modern_beige_fabric_sof.png",
-  laptop: "/images/a_clean_product_photo_style_image_on_a_transparent.png",
-  camera: "/images/a_high_resolution_product_style_photo_of_a_black_m.png",
-  bicycle: "/images/a_high_resolution_studio_product_style_image_of_a.png",
-  phone: "/images/a_clean_product_image_png_of_a_modern_smartphone.png",
-  headphones: "/images/a_product_style_image_of_a_black_over_ear_headphon.png",
-} as const;
-
 const locations = [
   "All Locations",
   "Dhaka",
@@ -53,10 +43,18 @@ function Hero() {
       aria-labelledby="hero-heading"
       className="relative overflow-hidden bg-primary-soft/50"
     >
-      {/* Diagonal green panel (desktop) */}
+      <Image
+        src="/images/heorimage.png"
+        alt="Pre-owned sofa, laptop, smartphone, camera, headphones, shoe and bicycle"
+        fill
+        priority
+        sizes="100vw"
+        className="object-cover object-[72%_center]"
+      />
+      {/* Readability overlay: stronger on mobile, left-to-right fade on lg */}
       <div
         aria-hidden="true"
-        className="absolute inset-y-0 right-0 hidden w-[58%] bg-primary [clip-path:polygon(32%_0,100%_0,100%_100%,0_100%)] lg:block"
+        className="absolute inset-0 bg-background/60 lg:bg-transparent lg:bg-gradient-to-r lg:from-background/70 lg:via-background/25 lg:to-transparent"
       />
 
       <Container className="relative py-10 sm:py-14 lg:py-16">
@@ -144,70 +142,12 @@ function Hero() {
             </ul>
           </div>
 
-          {/* Product collage (decorative) */}
-          <div
-            aria-hidden="true"
-            className="relative h-[340px] select-none sm:h-[430px] lg:h-[490px]"
-          >
-            <div className="absolute bottom-12 left-0 aspect-[1774/887] w-[62%]">
-              <Image
-                src={IMG.sofa}
-                alt=""
-                fill
-                priority
-                sizes="(max-width: 1024px) 62vw, 34vw"
-                className="object-contain drop-shadow-2xl"
-              />
-            </div>
-            <div className="absolute top-10 -right-2 aspect-[1536/1024] w-[64%] sm:right-0">
-              <Image
-                src={IMG.bicycle}
-                alt=""
-                fill
-                sizes="(max-width: 1024px) 64vw, 36vw"
-                className="object-contain drop-shadow-2xl"
-              />
-            </div>
-            <div className="absolute top-24 right-0 aspect-[1536/1024] w-[60%]">
-              <Image
-                src={IMG.laptop}
-                alt=""
-                fill
-                priority
-                sizes="(max-width: 1024px) 60vw, 33vw"
-                className="object-contain drop-shadow-2xl"
-              />
-            </div>
-            <div className="absolute top-0 left-[42%] aspect-[1024/1536] w-[24%] rotate-3">
-              <Image
-                src={IMG.phone}
-                alt=""
-                fill
-                sizes="(max-width: 1024px) 24vw, 13vw"
-                className="object-contain drop-shadow-2xl"
-              />
-            </div>
-            <div className="absolute bottom-0 left-[24%] aspect-[1536/1024] w-[40%]">
-              <Image
-                src={IMG.camera}
-                alt=""
-                fill
-                sizes="(max-width: 1024px) 40vw, 22vw"
-                className="object-contain drop-shadow-2xl"
-              />
-            </div>
-            <div className="absolute right-[5%] bottom-3 hidden aspect-square w-[27%] rotate-6 sm:block">
-              <Image
-                src={IMG.headphones}
-                alt=""
-                fill
-                sizes="(max-width: 1024px) 27vw, 15vw"
-                className="object-contain drop-shadow-2xl"
-              />
-            </div>
-
-            {/* Rotated tag pill */}
-            <div className="absolute top-1 right-2 z-10 flex -rotate-6 items-center gap-2 rounded-full bg-white px-4 py-2 shadow-lg sm:right-6">
+          {/* Visual space (hero image shows through) + tag pill */}
+          <div className="relative min-h-[260px] sm:min-h-[320px] lg:min-h-[440px]">
+            <div
+              aria-hidden="true"
+              className="absolute top-0 right-2 flex -rotate-6 items-center gap-2 rounded-full bg-white px-4 py-2 shadow-lg sm:right-6"
+            >
               <Recycle className="size-6 shrink-0 text-primary" aria-hidden="true" />
               <span className="text-sm leading-tight font-bold text-foreground">
                 Buy &amp; Sell
