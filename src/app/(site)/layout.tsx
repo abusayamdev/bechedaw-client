@@ -1,5 +1,4 @@
-import { Footer } from "@/components/layout/footer";
-import { Navbar } from "@/components/layout/navbar";
+import { SiteChrome } from "@/components/layout/site-chrome";
 
 /**
  * Site chrome for public/app pages. Auth screens (e.g. /login) live
@@ -10,13 +9,5 @@ export default function SiteLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <>
-      <Navbar />
-      <main id="main-content" className="flex-1">
-        {children}
-      </main>
-      <Footer />
-    </>
-  );
+  return <SiteChrome>{children}</SiteChrome>;
 }

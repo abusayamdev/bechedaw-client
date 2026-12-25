@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
   Apple,
@@ -26,6 +27,7 @@ import { Separator } from "@/components/ui/separator";
 import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 import { AuthMobileFoot } from "@/components/auth/auth-mobile-foot";
 import { GoogleIcon } from "@/components/auth/social-icons";
+import { authClient } from "@/lib/auth-client";
 import { Logo } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 
@@ -46,6 +48,9 @@ export default function RegisterPage() {
   const [intent, setIntent] = React.useState<"buy" | "sell">("buy");
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [notice, setNotice] = React.useState("");
+  const [noticeKind, setNoticeKind] = React.useState<"info" | "error">("info");
+  const [submitting, setSubmitting] = React.useState(false);
+  const router = useRouter();
   const [capsLock, setCapsLock] = React.useState(false);
 
   const passwordChecks = [
@@ -67,7 +72,7 @@ export default function RegisterPage() {
     setCapsLock(event.getModifierState?.("CapsLock") ?? false);
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = "Enter your full name.";
@@ -84,17 +89,50 @@ export default function RegisterPage() {
     const firstInvalid = ["name", "email", "password", "confirm"].find((f) => next[f]);
     if (firstInvalid) {
       document.getElementById(`register-${firstInvalid}`)?.focus();
+      setNotice("");
+      return;
     }
-    setNotice(
-      Object.keys(next).length === 0
-        ? "Registration is not connected yet — backend authentication arrives in the next step."
-        : "",
-    );
+
+    setNotice("");
+    setSubmitting(true);
+    try {
+      const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+      const res = await fetch(`${baseUrl}/api/v1/auth/register`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), password, intent }),
+      });
+      const body = (await res.json().catch(() => null)) as {
+        error?: { message?: string };
+      } | null;
+      if (!res.ok) {
+        setNoticeKind("error");
+        setNotice(body?.error?.message ?? "Could not create your account.");
+        return;
+      }
+      const { error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+      });
+      if (error) {
+        setNoticeKind("info");
+        setNotice("Account created — please log in.");
+        router.push("/login");
+        return;
+      }
+      router.push("/dashboard");
+    } catch {
+      setNoticeKind("error");
+      setNotice("Could not reach the server. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   function showSocialNotice() {
+    setNoticeKind("info");
     setNotice(
-      "Social sign-up is not connected yet — backend authentication arrives in the next step.",
+      "Social sign-up is not configured yet — it will be enabled with Google OAuth credentials.",
     );
   }
 
@@ -333,14 +371,23 @@ export default function RegisterPage() {
               {notice ? (
                 <p
                   role="status"
-                  className="flex items-start gap-2 rounded-lg border border-info/30 bg-info-soft px-3 py-2.5 text-sm text-foreground"
+                  className={
+                    noticeKind === "error"
+                      ? "flex items-start gap-2 rounded-lg border border-danger/30 bg-danger-soft px-3 py-2.5 text-sm text-foreground"
+                      : "flex items-start gap-2 rounded-lg border border-info/30 bg-info-soft px-3 py-2.5 text-sm text-foreground"
+                  }
                 >
                   <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
                   {notice}
                 </p>
               ) : null}
 
-              <Button type="submit" size="lg" className="h-12 w-full text-base">
+              <Button
+                type="submit"
+                size="lg"
+                className="h-12 w-full text-base"
+                loading={submitting}
+              >
                 Sign Up
               </Button>
             </form>
