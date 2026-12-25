@@ -7,6 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /**
  * Seller overview (inside the seller layout/shell). Approval status is
@@ -15,7 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
  */
 export default function SellerOverviewPage() {
   const router = useRouter();
-  const { data } = authClient.useSession();
+  const { data, isPending } = authClient.useSession();
   const rawUser = data?.user;
   const user = rawUser as
     | (typeof rawUser & {
@@ -25,7 +26,15 @@ export default function SellerOverviewPage() {
       })
     | undefined;
 
-  if (!user) return null;
+  // Render a skeleton instead of null while the session loads or is
+  // missing — returning null drops this segment from instant navigation.
+  if (isPending || !user) {
+    return (
+      <div className="space-y-4" aria-busy="true">
+        <Skeleton className="h-40 max-w-md w-full" />
+      </div>
+    );
+  }
   const approved = user.sellerStatus === "approved";
 
   return (

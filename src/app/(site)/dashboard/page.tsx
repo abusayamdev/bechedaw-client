@@ -41,7 +41,14 @@ export default function DashboardPage() {
     );
   }
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <Container className="flex flex-col items-center gap-3 py-20" aria-busy="true">
+        <Loader2 className="size-8 animate-spin text-primary" aria-hidden="true" />
+        <p className="text-sm text-muted-foreground">Loading your dashboard…</p>
+      </Container>
+    );
+  }
 
   return (
     <Container className="py-10 sm:py-14">
