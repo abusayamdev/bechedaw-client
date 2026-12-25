@@ -76,8 +76,13 @@ export default function RegisterPage() {
     event.preventDefault();
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = "Enter your full name.";
-    if (!/.+@.+\..+/.test(email.trim())) next.email = "Enter a valid email address.";
-    if (password.length < 6 || !/[A-Z]/.test(password) || !/[a-z]/.test(password)) {
+    if (!/.+@.+\..+/.test(email.trim()))
+      next.email = "Enter a valid email address.";
+    if (
+      password.length < 6 ||
+      !/[A-Z]/.test(password) ||
+      !/[a-z]/.test(password)
+    ) {
       next.password =
         "Password must be at least 6 characters with uppercase and lowercase letters.";
     }
@@ -86,7 +91,9 @@ export default function RegisterPage() {
     }
     setErrors(next);
     // Move focus to the first invalid field for keyboard/screen-reader users.
-    const firstInvalid = ["name", "email", "password", "confirm"].find((f) => next[f]);
+    const firstInvalid = ["name", "email", "password", "confirm"].find(
+      (f) => next[f],
+    );
     if (firstInvalid) {
       document.getElementById(`register-${firstInvalid}`)?.focus();
       setNotice("");
@@ -96,11 +103,17 @@ export default function RegisterPage() {
     setNotice("");
     setSubmitting(true);
     try {
-      const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+      const baseUrl =
+        process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
       const res = await fetch(`${baseUrl}/api/v1/auth/register`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), email: email.trim(), password, intent }),
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          password,
+          intent,
+        }),
       });
       const body = (await res.json().catch(() => null)) as {
         error?: { message?: string };
@@ -138,12 +151,19 @@ export default function RegisterPage() {
 
   const fieldError = (id: string) =>
     errors[id] ? (
-      <p id={`register-${id}-error`} className="text-sm font-medium text-danger">
+      <p
+        id={`register-${id}-error`}
+        className="text-sm font-medium text-danger"
+      >
         {errors[id]}
       </p>
     ) : null;
 
-  const passwordToggle = (show: boolean, setShow: (v: boolean) => void, label: string) => (
+  const passwordToggle = (
+    show: boolean,
+    setShow: (v: boolean) => void,
+    label: string,
+  ) => (
     <button
       type="button"
       onClick={() => setShow(!show)}
@@ -177,8 +197,8 @@ export default function RegisterPage() {
                 Create Your Account
               </h2>
               <p className="text-sm text-muted-foreground sm:text-base">
-                Join Bechedaw.com and start buying &amp; selling pre-owned
-                items today.
+                Join Bechedaw.com and start buying &amp; selling pre-owned items
+                today.
               </p>
             </div>
 
@@ -202,7 +222,9 @@ export default function RegisterPage() {
                       clearError("name");
                     }}
                     aria-invalid={!!errors.name}
-                    aria-describedby={errors.name ? "register-name-error" : undefined}
+                    aria-describedby={
+                      errors.name ? "register-name-error" : undefined
+                    }
                     className="h-11 pl-10"
                   />
                 </div>
@@ -228,7 +250,9 @@ export default function RegisterPage() {
                       clearError("email");
                     }}
                     aria-invalid={!!errors.email}
-                    aria-describedby={errors.email ? "register-email-error" : undefined}
+                    aria-describedby={
+                      errors.email ? "register-email-error" : undefined
+                    }
                     className="h-11 pl-10"
                   />
                 </div>
@@ -264,11 +288,18 @@ export default function RegisterPage() {
                     }
                     className="h-11 pr-11 pl-10"
                   />
-                  {passwordToggle(showPassword, setShowPassword, "Show password")}
+                  {passwordToggle(
+                    showPassword,
+                    setShowPassword,
+                    "Show password",
+                  )}
                 </div>
                 {capsLock ? (
                   <p className="flex items-center gap-1.5 text-xs font-medium text-warning">
-                    <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />
+                    <AlertTriangle
+                      className="size-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
                     Caps Lock is on
                   </p>
                 ) : null}
@@ -284,13 +315,21 @@ export default function RegisterPage() {
                         key={check.label}
                         className={cn(
                           "flex items-center gap-1.5 text-xs",
-                          check.met ? "font-medium text-success" : "text-muted-foreground",
+                          check.met
+                            ? "font-medium text-success"
+                            : "text-muted-foreground",
                         )}
                       >
                         {check.met ? (
-                          <CheckCircle2 className="size-3.5 shrink-0" aria-hidden="true" />
+                          <CheckCircle2
+                            className="size-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
                         ) : (
-                          <Circle className="size-3.5 shrink-0" aria-hidden="true" />
+                          <Circle
+                            className="size-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
                         )}
                         {check.label}
                       </li>
@@ -321,10 +360,16 @@ export default function RegisterPage() {
                     onKeyUp={trackCapsLock}
                     onBlur={() => setCapsLock(false)}
                     aria-invalid={!!errors.confirm}
-                    aria-describedby={errors.confirm ? "register-confirm-error" : undefined}
+                    aria-describedby={
+                      errors.confirm ? "register-confirm-error" : undefined
+                    }
                     className="h-11 pr-11 pl-10"
                   />
-                  {passwordToggle(showConfirm, setShowConfirm, "Show confirm password")}
+                  {passwordToggle(
+                    showConfirm,
+                    setShowConfirm,
+                    "Show confirm password",
+                  )}
                 </div>
                 {fieldError("confirm")}
               </div>
@@ -341,8 +386,18 @@ export default function RegisterPage() {
                 >
                   {(
                     [
-                      { value: "buy", label: "Buyer", hint: "I want to buy", Icon: ShoppingBag },
-                      { value: "sell", label: "Seller", hint: "I want to sell", Icon: Store },
+                      {
+                        value: "buy",
+                        label: "Buyer",
+                        hint: "I want to buy",
+                        Icon: ShoppingBag,
+                      },
+                      {
+                        value: "sell",
+                        label: "Seller",
+                        hint: "I want to sell",
+                        Icon: Store,
+                      },
                     ] as const
                   ).map(({ value, label, hint, Icon }) => (
                     <label
@@ -353,10 +408,16 @@ export default function RegisterPage() {
                         intent === value && "border-primary bg-primary-soft",
                       )}
                     >
-                      <RadioGroupItem value={value} id={`register-intent-${value}`} />
+                      <RadioGroupItem
+                        value={value}
+                        id={`register-intent-${value}`}
+                      />
                       <span className="min-w-0">
                         <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                          <Icon className="size-4 shrink-0 text-primary" aria-hidden="true" />
+                          <Icon
+                            className="size-4 shrink-0 text-primary"
+                            aria-hidden="true"
+                          />
                           {label}
                         </span>
                         <span className="block text-xs leading-tight text-muted-foreground">
@@ -377,7 +438,10 @@ export default function RegisterPage() {
                       : "flex items-start gap-2 rounded-lg border border-info/30 bg-info-soft px-3 py-2.5 text-sm text-foreground"
                   }
                 >
-                  <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
+                  <Info
+                    className="mt-0.5 size-4 shrink-0 text-info"
+                    aria-hidden="true"
+                  />
                   {notice}
                 </p>
               ) : null}
@@ -394,7 +458,9 @@ export default function RegisterPage() {
 
             <div className="flex items-center gap-3" aria-hidden="true">
               <Separator className="flex-1" />
-              <span className="text-sm text-muted-foreground">or continue with</span>
+              <span className="text-sm text-muted-foreground">
+                or continue with
+              </span>
               <Separator className="flex-1" />
             </div>
 
@@ -416,7 +482,10 @@ export default function RegisterPage() {
                 className="w-full px-2 text-sm"
                 onClick={showSocialNotice}
               >
-                <Apple className="size-4.5 shrink-0 fill-current" aria-hidden="true" />
+                <Apple
+                  className="size-4.5 shrink-0 fill-current"
+                  aria-hidden="true"
+                />
                 Continue with Apple
               </Button>
             </div>

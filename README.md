@@ -41,3 +41,15 @@ Frontend configuration uses `NEXT_PUBLIC_*` variables only (see
 `../project-planning/SYSTEM_ARCHITECTURE.md` §12). No secrets belong in this
 folder. Copy the names from `.env.example` when it is added with the auth
 integration; the foundation phase needs no environment variables.
+
+## Demo login accounts
+
+Seeded demo users for local/preview testing (see Prompt 08 verification):
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@bechedaw.com | Admin123 |
+| Seller (approved) | seller@bechedaw.com | Seller123 |
+| Buyer | buyer@bechedaw.com | Buyer123 |
+
+These are demo credentials for review only — do not reuse them anywhere else.
