@@ -31,7 +31,9 @@ async function fetchEnvelope(path: string, init: RequestInit): Promise<ApiEnvelo
     return fetch(`${API_BASE}/api/v1${path}`, {
       ...init,
       headers: {
-        ...(init.body ? { "content-type": "application/json" } : {}),
+        ...(init.body && !(init.body instanceof FormData)
+          ? { "content-type": "application/json" }
+          : {}),
         ...(token ? { authorization: `Bearer ${token}` } : {}),
         ...init.headers,
       },

@@ -1,3 +1,4 @@
+import { FeaturedSection } from "@/components/home/featured-section";
 import { Hero } from "@/components/home/hero";
 
 /**
@@ -6,5 +7,10 @@ import { Hero } from "@/components/home/hero";
  * and CTA sections follow in subsequent steps (HOME-002…007).
  */
 export default function HomePage() {
-  return <Hero />;
+  return (
+    <>
+      <Hero />
+      <FeaturedSection />
+    </>
+  );
 }

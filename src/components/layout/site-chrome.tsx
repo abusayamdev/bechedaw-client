@@ -1,6 +1,9 @@
 "use client";
 
+import * as React from "react";
+
 import { authClient, dashboardPathForRole } from "@/lib/auth-client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Footer } from "@/components/layout/footer";
 import { Navbar, type NavbarUser } from "@/components/layout/navbar";
 
@@ -27,15 +30,23 @@ function SiteChrome({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <Navbar
-        dashboardHref={dashboardPathForRole(sessionUser?.role)}
-        user={user}
-        onLogout={() => {
-          void authClient.signOut();
-        }}
-      />
+      {/* Navbar uses usePathname: Suspense boundary allows dynamic routes
+          (e.g. /listings/[id]/edit) to prerender without a bailout error. */}
+      <React.Suspense
+        fallback={<div aria-hidden="true" className="h-16 border-b border-border bg-surface" />}
+      >
+        <Navbar
+          dashboardHref={dashboardPathForRole(sessionUser?.role)}
+          user={user}
+          onLogout={() => {
+            void authClient.signOut();
+          }}
+        />
+      </React.Suspense>
       <main id="main-content" className="flex-1">
-        {children}
+        <React.Suspense fallback={<div aria-busy="true" className="mx-auto w-full max-w-6xl p-4 sm:p-6"><Skeleton className="h-96 w-full" /></div>}>
+          {children}
+        </React.Suspense>
       </main>
       <Footer />
     </>
