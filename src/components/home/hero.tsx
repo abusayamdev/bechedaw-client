@@ -57,13 +57,13 @@ function Hero() {
         className="absolute inset-0 bg-background/60 lg:bg-transparent lg:bg-gradient-to-r lg:from-background/70 lg:via-background/25 lg:to-transparent"
       />
 
-      <Container className="relative py-10 sm:py-14 lg:py-16">
-        <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-8">
+      <Container className="relative py-8 sm:py-14 lg:py-16">
+        <div className="grid items-center gap-6 sm:gap-10 lg:grid-cols-2 lg:gap-8">
           {/* Copy */}
           <div className="max-w-xl">
             <Badge
               variant="secondary"
-              className="gap-1.5 bg-white/80 px-3 py-1.5 text-sm font-medium text-foreground shadow-sm"
+              className="gap-1.5 bg-white/80 px-3 py-1.5 text-xs font-medium whitespace-normal text-foreground shadow-sm sm:text-sm sm:whitespace-nowrap"
             >
               <Users aria-hidden="true" />
               Bangladesh&apos;s Community Marketplace
@@ -71,7 +71,7 @@ function Hero() {
 
             <h1
               id="hero-heading"
-              className="mt-5 text-5xl font-extrabold tracking-tight text-foreground sm:text-6xl"
+              className="mt-4 text-4xl font-extrabold tracking-tight text-foreground sm:mt-5 sm:text-5xl lg:text-6xl"
             >
               Give Items a
               <br />
@@ -94,13 +94,13 @@ function Hero() {
               </span>
             </h1>
 
-            <p className="mt-5 max-w-md text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-4 max-w-md text-base leading-relaxed text-muted-foreground sm:mt-5 sm:text-lg">
               Buy and sell pre-owned products with ease. Discover great deals
               from people in your community.
             </p>
 
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild size="lg">
+            <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap">
+              <Button asChild size="lg" className="w-full sm:w-auto">
                 <Link href="/browse">
                   <Search aria-hidden="true" />
                   Explore Listings
@@ -111,7 +111,7 @@ function Hero() {
                 asChild
                 size="lg"
                 variant="outline"
-                className="bg-white/80"
+                className="w-full bg-white/80 sm:w-auto"
               >
                 <Link href="/register">
                   <Tag aria-hidden="true" />
@@ -120,7 +120,7 @@ function Hero() {
               </Button>
             </div>
 
-            <ul className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-medium text-foreground sm:divide-x sm:divide-border">
+            <ul className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-medium text-foreground sm:mt-8 sm:gap-x-5 sm:divide-x sm:divide-border">
               <li className="flex items-center gap-1.5 sm:pr-5">
                 <ShieldCheck
                   className="size-4.5 text-primary"
@@ -143,13 +143,13 @@ function Hero() {
           </div>
 
           {/* Visual space (hero image shows through) + tag pill */}
-          <div className="relative min-h-[260px] sm:min-h-[320px] lg:min-h-[440px]">
+          <div className="relative min-h-[190px] sm:min-h-[320px] lg:min-h-[440px]">
             <div
               aria-hidden="true"
-              className="absolute top-0 right-2 flex -rotate-6 items-center gap-2 rounded-full bg-white px-4 py-2 shadow-lg sm:right-6"
+              className="absolute top-0 right-2 flex -rotate-6 items-center gap-2 rounded-full bg-white px-3 py-1.5 shadow-lg sm:right-6 sm:px-4 sm:py-2"
             >
-              <Recycle className="size-6 shrink-0 text-primary" aria-hidden="true" />
-              <span className="text-sm leading-tight font-bold text-foreground">
+              <Recycle className="size-5 shrink-0 text-primary sm:size-6" aria-hidden="true" />
+              <span className="text-xs leading-tight font-bold text-foreground sm:text-sm">
                 Buy &amp; Sell
                 <br />
                 Pre-Owned
@@ -163,7 +163,7 @@ function Hero() {
           action="/browse"
           method="get"
           role="search"
-          className="relative z-10 mt-10 flex flex-col gap-2 rounded-2xl border border-border bg-white p-2 shadow-lg sm:flex-row sm:items-center sm:rounded-full lg:mt-14"
+          className="relative z-10 mt-8 flex flex-col gap-2 rounded-2xl border border-border bg-white p-2 shadow-lg sm:flex-row sm:items-center sm:rounded-full lg:mt-14"
         >
           <label htmlFor="hero-search" className="sr-only">
             Search for products
@@ -210,7 +210,7 @@ function Hero() {
             />
           </div>
 
-          <Button type="submit" size="lg" className="rounded-full px-7">
+          <Button type="submit" size="lg" className="w-full rounded-full px-7 sm:w-auto">
             <Search aria-hidden="true" />
             Search
           </Button>

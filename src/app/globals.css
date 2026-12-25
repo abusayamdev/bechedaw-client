@@ -110,5 +110,6 @@
 @layer base {
   body {
     @apply bg-background font-sans text-foreground antialiased;
+    overflow-x: clip;
   }
 }

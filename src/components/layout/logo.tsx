@@ -33,7 +33,7 @@ function Logo({
       </span>
       <span
         className={cn(
-          "text-lg font-extrabold tracking-tight",
+          "text-base font-extrabold tracking-tight sm:text-lg",
           onDark ? "text-white" : "text-foreground",
         )}
       >
