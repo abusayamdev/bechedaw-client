@@ -1,18 +1,14 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   Apple,
-  CreditCard,
   Eye,
   EyeOff,
   Info,
   Lock,
   Mail,
-  Recycle,
-  ShieldCheck,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -21,6 +17,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
+import { AuthMobileFoot } from "@/components/auth/auth-mobile-foot";
 import { GoogleIcon } from "@/components/auth/social-icons";
 import { Logo } from "@/components/layout/logo";
 
@@ -62,70 +60,7 @@ export default function LoginPage() {
   return (
     <main id="main-content" className="grid min-h-screen lg:grid-cols-2">
       {/* Brand panel */}
-      <section
-        aria-labelledby="login-brand-heading"
-        className="hidden flex-col bg-primary-soft/50 px-5 pt-6 pb-0 sm:px-10 lg:flex lg:px-14 lg:pt-10"
-      >
-        <Logo />
-
-        <div className="mt-8 max-w-md lg:mt-auto">
-          <h1
-            id="login-brand-heading"
-            className="text-3xl font-extrabold tracking-tight text-foreground text-balance sm:text-4xl xl:text-5xl"
-          >
-            Buy &amp; Sell Pre-Owned Items with{" "}
-            <span className="relative inline-block whitespace-nowrap text-primary">
-              Confidence
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 220 12"
-                preserveAspectRatio="none"
-                className="absolute -bottom-2 left-0 h-2.5 w-full text-highlight"
-              >
-                <path
-                  d="M3 9C60 3 160 3 217 8"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="5"
-                  strokeLinecap="round"
-                />
-              </svg>
-            </span>
-          </h1>
-          <p className="mt-4 text-base leading-relaxed text-muted-foreground sm:text-lg">
-            A trusted community marketplace to find great deals and give items
-            a second life.
-          </p>
-        </div>
-
-        <div
-          aria-hidden="true"
-          className="relative mt-6 h-44 overflow-hidden sm:h-52 lg:mt-8 lg:h-60"
-        >
-          <Image
-            src="/images/auth_screen.png"
-            alt=""
-            fill
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className="object-contain drop-shadow-xl"
-          />
-        </div>
-
-        <ul className="flex flex-wrap items-center gap-x-3 gap-y-2 py-4 text-sm font-medium whitespace-nowrap text-foreground xl:gap-x-5">
-          <li className="flex items-center gap-1.5">
-            <ShieldCheck className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
-            Verified Users
-          </li>
-          <li className="flex items-center gap-1.5">
-            <CreditCard className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
-            Secure Payments
-          </li>
-          <li className="flex items-center gap-1.5">
-            <Recycle className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
-            Sustainable Choice
-          </li>
-        </ul>
-      </section>
+      <AuthBrandPanel headingId="login-brand-heading" />
 
       {/* Form panel */}
       <section className="flex flex-col items-center justify-center bg-background px-4 py-6 sm:px-8 lg:py-16">
@@ -285,31 +220,7 @@ export default function LoginPage() {
         </Card>
 
         {/* Mobile-only brand foot (desktop brand panel is hidden below lg) */}
-        <div className="mt-8 w-full max-w-md lg:hidden">
-          <div aria-hidden="true" className="relative h-44">
-            <Image
-              src="/images/auth_screen.png"
-              alt=""
-              fill
-              sizes="100vw"
-              className="object-contain drop-shadow-xl"
-            />
-          </div>
-          <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm font-medium text-foreground">
-            <li className="flex items-center gap-1.5 whitespace-nowrap">
-              <ShieldCheck className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
-              Verified Users
-            </li>
-            <li className="flex items-center gap-1.5 whitespace-nowrap">
-              <CreditCard className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
-              Secure Payments
-            </li>
-            <li className="flex items-center gap-1.5 whitespace-nowrap">
-              <Recycle className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
-              Sustainable Choice
-            </li>
-          </ul>
-        </div>
+        <AuthMobileFoot />
       </section>
     </main>
   );
