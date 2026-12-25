@@ -27,7 +27,7 @@ import { Separator } from "@/components/ui/separator";
 import { AuthBrandPanel } from "@/components/auth/auth-brand-panel";
 import { AuthMobileFoot } from "@/components/auth/auth-mobile-foot";
 import { GoogleIcon } from "@/components/auth/social-icons";
-import { authClient, dashboardPathForRole } from "@/lib/auth-client";
+import { authClient } from "@/lib/auth-client";
 import { Logo } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 
@@ -133,10 +133,8 @@ export default function RegisterPage() {
         router.push("/login");
         return;
       }
-      const signedInUser = result.data?.user as
-        | (typeof result.data.user & { role?: string })
-        | undefined;
-      router.push(dashboardPathForRole(signedInUser?.role));
+      // Land on Home after sign-up; the Dashboard menu routes by role.
+      router.push("/");
     } catch {
       setNoticeKind("error");
       setNotice("Could not reach the server. Please try again.");
