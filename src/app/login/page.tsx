@@ -21,31 +21,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { GoogleIcon } from "@/components/auth/social-icons";
 import { Logo } from "@/components/layout/logo";
-
-/** Google "G" logo (official multicolor paths). */
-function GoogleIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
-      <path
-        fill="#4285F4"
-        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-      />
-      <path
-        fill="#34A853"
-        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.85 0-5.23-1.94-6.09-4.57H2.23v2.85C4.04 20.55 7.64 23 12 23z"
-      />
-      <path
-        fill="#FBBC05"
-        d="M5.91 14.06c-.22-.66-.35-1.36-.35-2.06s.13-1.4.35-2.06V7.09H2.23C1.49 8.57 1.06 10.23 1.06 12s.43 3.43 1.17 4.91l3.68-2.85z"
-      />
-      <path
-        fill="#EA4335"
-        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.64 1 4.04 3.45 2.23 7.09l3.68 2.85c.86-2.63 3.24-4.56 6.09-4.56z"
-      />
-    </svg>
-  );
-}
 
 /**
  * Login screen (reference-matched split layout).
@@ -87,7 +64,7 @@ export default function LoginPage() {
       {/* Brand panel */}
       <section
         aria-labelledby="login-brand-heading"
-        className="flex flex-col bg-primary-soft/50 px-5 pt-6 pb-0 sm:px-10 lg:px-14 lg:pt-10"
+        className="hidden flex-col bg-primary-soft/50 px-5 pt-6 pb-0 sm:px-10 lg:flex lg:px-14 lg:pt-10"
       >
         <Logo />
 
@@ -151,7 +128,10 @@ export default function LoginPage() {
       </section>
 
       {/* Form panel */}
-      <section className="flex items-center justify-center bg-background px-4 py-10 sm:px-8 lg:py-16">
+      <section className="flex flex-col items-center justify-center bg-background px-4 py-6 sm:px-8 lg:py-16">
+        <div className="mb-6 flex justify-center lg:hidden">
+          <Logo />
+        </div>
         <Card className="w-full max-w-md gap-0 py-0 shadow-lg">
           <CardContent className="space-y-5 p-6 sm:p-8">
             <div className="space-y-1.5 text-center">
@@ -303,6 +283,33 @@ export default function LoginPage() {
             </p>
           </CardContent>
         </Card>
+
+        {/* Mobile-only brand foot (desktop brand panel is hidden below lg) */}
+        <div className="mt-8 w-full max-w-md lg:hidden">
+          <div aria-hidden="true" className="relative h-44">
+            <Image
+              src="/images/auth_screen.png"
+              alt=""
+              fill
+              sizes="100vw"
+              className="object-contain drop-shadow-xl"
+            />
+          </div>
+          <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm font-medium text-foreground">
+            <li className="flex items-center gap-1.5 whitespace-nowrap">
+              <ShieldCheck className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
+              Verified Users
+            </li>
+            <li className="flex items-center gap-1.5 whitespace-nowrap">
+              <CreditCard className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
+              Secure Payments
+            </li>
+            <li className="flex items-center gap-1.5 whitespace-nowrap">
+              <Recycle className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
+              Sustainable Choice
+            </li>
+          </ul>
+        </div>
       </section>
     </main>
   );
