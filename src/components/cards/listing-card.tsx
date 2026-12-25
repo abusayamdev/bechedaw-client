@@ -8,7 +8,6 @@ import { BadgeCheck, Heart, MapPin, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -162,10 +161,6 @@ function ListingCard({
           ) : null}
         </p>
 
-        <p className="line-clamp-2 text-sm text-muted-foreground">
-          {listing.description}
-        </p>
-
         <div className="mt-auto pt-2">
           <div className="flex items-center justify-between gap-2 border-t border-border pt-3">
             <span className="flex min-w-0 items-center gap-1.5">
@@ -191,9 +186,6 @@ function ListingCard({
               </span>
             ) : null}
           </div>
-          <Button asChild variant="outline" className="mt-3 w-full">
-            <Link href={href}>View details</Link>
-          </Button>
         </div>
       </CardContent>
     </Card>
