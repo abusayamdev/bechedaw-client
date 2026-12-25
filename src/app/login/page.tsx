@@ -123,7 +123,7 @@ export default function LoginPage() {
 
         <div
           aria-hidden="true"
-          className="relative mt-6 h-44 overflow-hidden sm:h-56 lg:mt-10 lg:h-72"
+          className="relative mt-6 h-44 overflow-hidden sm:h-52 lg:mt-8 lg:h-60"
         >
           <Image
             src="/images/auth_screen.png"
@@ -134,17 +134,17 @@ export default function LoginPage() {
           />
         </div>
 
-        <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 py-5 text-sm font-medium text-foreground">
+        <ul className="flex flex-wrap items-center gap-x-3 gap-y-2 py-4 text-sm font-medium whitespace-nowrap text-foreground xl:gap-x-5">
           <li className="flex items-center gap-1.5">
-            <ShieldCheck className="size-4.5 text-primary" aria-hidden="true" />
+            <ShieldCheck className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
             Verified Users
           </li>
           <li className="flex items-center gap-1.5">
-            <CreditCard className="size-4.5 text-primary" aria-hidden="true" />
+            <CreditCard className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
             Secure Payments
           </li>
           <li className="flex items-center gap-1.5">
-            <Recycle className="size-4.5 text-primary" aria-hidden="true" />
+            <Recycle className="size-4.5 shrink-0 text-primary" aria-hidden="true" />
             Sustainable Choice
           </li>
         </ul>
@@ -274,20 +274,20 @@ export default function LoginPage() {
                 type="button"
                 variant="outline"
                 size="lg"
-                className="w-full"
+                className="w-full px-3 text-sm"
                 onClick={showSocialNotice}
               >
-                <GoogleIcon className="size-5" />
+                <GoogleIcon className="size-4.5 shrink-0" />
                 Continue with Google
               </Button>
               <Button
                 type="button"
                 variant="outline"
                 size="lg"
-                className="w-full"
+                className="w-full px-3 text-sm"
                 onClick={showSocialNotice}
               >
-                <Apple className="size-5 fill-current" aria-hidden="true" />
+                <Apple className="size-4.5 shrink-0 fill-current" aria-hidden="true" />
                 Continue with Apple
               </Button>
             </div>
