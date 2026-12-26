@@ -258,7 +258,7 @@ export default function AdminOrdersPage() {
                         </Button>
                       ) : null}
                       <Button asChild size="sm" variant="outline">
-                        <Link href={`/dashboard/user/orders/${o._id}`}>View</Link>
+                        <Link href={`/dashboard/orders/${o._id}`}>View</Link>
                       </Button>
                     </div>
                   </TableCell>

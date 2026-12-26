@@ -73,7 +73,7 @@ export default function UserDashboardLayout({ children }: { children: React.Reac
     "/dashboard/user/become-seller": "Become a Seller",
     "/dashboard/user/profile": "Profile Settings",
   };
-  const title = titles[pathname] ?? (pathname.startsWith("/dashboard/user/orders/") ? "Order Details" : "Overview");
+  const title = titles[pathname] ?? "Overview";
 
   return (
     <DashboardShell

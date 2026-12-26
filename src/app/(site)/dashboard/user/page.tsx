@@ -139,7 +139,7 @@ export default function UserOverviewPage() {
               data.recentOrders.map((o) => (
                 <Link
                   key={o._id}
-                  href={`/dashboard/user/orders/${o._id}`}
+                  href={`/dashboard/orders/${o._id}`}
                   className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 transition-colors hover:bg-surface-muted"
                 >
                   <span className="min-w-0">

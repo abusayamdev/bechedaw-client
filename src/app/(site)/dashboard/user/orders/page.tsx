@@ -144,7 +144,7 @@ export default function UserOrdersPage() {
             className="flex flex-col gap-4 rounded-xl border border-border bg-surface p-4 shadow-sm transition-shadow hover:shadow-md sm:flex-row sm:items-center"
           >
             <Link
-              href={`/dashboard/user/orders/${o._id}`}
+              href={`/dashboard/orders/${o._id}`}
               className="relative size-20 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-24"
               aria-label={`View order for ${o.listingTitleSnapshot}`}
             >
@@ -165,7 +165,7 @@ export default function UserOrdersPage() {
 
             <div className="min-w-0 flex-1 space-y-1.5">
               <Link
-                href={`/dashboard/user/orders/${o._id}`}
+                href={`/dashboard/orders/${o._id}`}
                 className="line-clamp-2 font-semibold text-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {o.listingTitleSnapshot}
@@ -206,7 +206,7 @@ export default function UserOrdersPage() {
                   </Button>
                 ) : null}
                 <Button asChild size="sm" variant="outline">
-                  <Link href={`/dashboard/user/orders/${o._id}`}>View</Link>
+                  <Link href={`/dashboard/orders/${o._id}`}>View</Link>
                 </Button>
                 {o.status === "pending" ? (
                   <Button

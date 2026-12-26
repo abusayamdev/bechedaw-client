@@ -63,6 +63,19 @@ export default function SellerPurchasesPage() {
     }
   }
 
+  async function payNow(id: string) {
+    setNotice("");
+    try {
+      const payment = await apiFetch<{ redirectUrl: string }>("/payments/checkout", {
+        method: "POST",
+        body: JSON.stringify({ orderId: id }),
+      });
+      window.location.assign(payment.redirectUrl);
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Could not start the payment.");
+    }
+  }
+
   return (
     <div className="space-y-4">
       {error || notice ? (
@@ -117,8 +130,13 @@ export default function SellerPurchasesPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex flex-wrap justify-end gap-1.5">
+                      {o.status === "pending" && o.paymentStatus !== "paid" ? (
+                        <Button size="sm" onClick={() => void payNow(o._id)}>
+                          Pay now
+                        </Button>
+                      ) : null}
                       <Button asChild size="sm" variant="outline">
-                        <Link href={`/dashboard/user/orders/${o._id}`}>View</Link>
+                        <Link href={`/dashboard/orders/${o._id}`}>View</Link>
                       </Button>
                       {o.status === "shipped" ? (
                         <Button size="sm" onClick={() => void act(o._id, "deliver")}>

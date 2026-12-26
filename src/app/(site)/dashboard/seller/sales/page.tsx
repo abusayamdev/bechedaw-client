@@ -137,15 +137,14 @@ export default function SellerSalesPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-1.5">
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`/dashboard/orders/${o._id}`}>View</Link>
+                      </Button>
                       {o.status === "confirmed" ? (
                         <Button size="sm" onClick={() => void ship(o._id)}>
                           Mark shipped
                         </Button>
-                      ) : (
-                        <Button asChild size="sm" variant="outline">
-                          <Link href={`/dashboard/user/orders/${o._id}`}>View</Link>
-                        </Button>
-                      )}
+                      ) : null}
                     </div>
                   </TableCell>
                 </TableRow>
