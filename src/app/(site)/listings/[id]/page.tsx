@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Info, MapPin, ShieldCheck, Tag, UserRound } from "lucide-react";
+import { MapPin, ShieldCheck, Tag, UserRound } from "lucide-react";
 
 import { apiFetch } from "@/lib/api-client";
 import { formatPrice } from "@/lib/format";
@@ -23,7 +23,6 @@ export default function ListingDetailPage() {
   const [selected, setSelected] = React.useState(0);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState("");
-  const [buyNotice, setBuyNotice] = React.useState("");
 
   React.useEffect(() => {
     let cancelled = false;
@@ -147,21 +146,12 @@ export default function ListingDetailPage() {
             </CardContent>
           </Card>
 
-          {buyNotice ? (
-            <p role="status" className="mt-4 flex items-start gap-2 rounded-lg border border-info/30 bg-info-soft px-3 py-2.5 text-sm text-foreground">
-              <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden="true" />
-              {buyNotice}
-            </p>
-          ) : null}
-
           <Button
             size="lg"
             className="mt-5 w-full sm:w-auto"
-            onClick={() =>
-              setBuyNotice("Checkout is coming soon — ordering and secure payments arrive in the next steps.")
-            }
+            asChild
           >
-            Buy Now
+            <Link href={`/checkout/${listing._id}`}>Buy Now</Link>
           </Button>
 
           <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">

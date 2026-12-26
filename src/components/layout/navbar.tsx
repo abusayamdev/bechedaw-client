@@ -54,6 +54,7 @@ const defaultLinks: NavbarLink[] = [
   { label: "Home", href: "/" },
   { label: "Browse Listings", href: "/browse" },
   { label: "Categories", href: "/categories" },
+  { label: "AI Assistant", href: "/assistant" },
   { label: "About Us", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
