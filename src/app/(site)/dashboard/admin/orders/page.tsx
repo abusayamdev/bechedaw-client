@@ -19,6 +19,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { useToast } from "@/components/ui/toast";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   orderStatusVariant,
   paymentStatusVariant,
@@ -36,6 +37,9 @@ export default function AdminOrdersPage() {
   const [to, setTo] = React.useState("");
   const [reloadKey, setReloadKey] = React.useState(0);
   const [refundingId, setRefundingId] = React.useState("");
+  const [refundTarget, setRefundTarget] = React.useState<OrderData | null>(
+    null,
+  );
   const [error, setError] = React.useState("");
 
   React.useEffect(() => {
@@ -74,6 +78,7 @@ export default function AdminOrdersPage() {
       });
       setRows(null);
       setReloadKey((k) => k + 1);
+      setRefundTarget(null);
     } catch (e) {
       toast({
         variant: "error",
@@ -256,7 +261,7 @@ export default function AdminOrdersPage() {
                           size="sm"
                           variant="outline"
                           loading={refundingId === o._id}
-                          onClick={() => void refund(o)}
+                          onClick={() => setRefundTarget(o)}
                         >
                           Refund
                         </Button>
@@ -272,6 +277,29 @@ export default function AdminOrdersPage() {
           </TableBody>
         </Table>
       </div>
+
+      <ConfirmDialog
+        open={refundTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setRefundTarget(null);
+        }}
+        title="Refund this order?"
+        description={
+          refundTarget ? (
+            <>
+              “{refundTarget.listingTitleSnapshot}” —{" "}
+              {formatPrice(refundTarget.amount, refundTarget.currency ?? "BDT")}{" "}
+              will be refunded to the buyer and the item will go back on sale.
+              This cannot be undone.
+            </>
+          ) : null
+        }
+        confirmLabel="Yes, refund"
+        loading={Boolean(refundTarget) && refundingId === refundTarget?._id}
+        onConfirm={() => {
+          if (refundTarget) void refund(refundTarget);
+        }}
+      />
     </div>
   );
 }

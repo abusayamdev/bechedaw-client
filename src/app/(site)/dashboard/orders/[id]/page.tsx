@@ -20,6 +20,7 @@ import {
   type OrderData,
 } from "@/components/orders/order-meta";
 import { OrderThumb } from "@/components/orders/order-thumb";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface MeData {
   id: string;
@@ -46,6 +47,7 @@ function OrderDetailContent() {
   const [submitting, setSubmitting] = React.useState(false);
   const [paying, setPaying] = React.useState(false);
   const [acting, setActing] = React.useState(false);
+  const [confirmRefund, setConfirmRefund] = React.useState(false);
 
   async function payNow() {
     setNotice("");
@@ -118,6 +120,7 @@ function OrderDetailContent() {
     try {
       await apiFetch(`/admin/orders/${params.id}/refund`, { method: "POST" });
       setNotice("Refund completed for this order.");
+      setConfirmRefund(false);
       await load();
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "Refund failed.");
@@ -284,7 +287,7 @@ function OrderDetailContent() {
                   <Button
                     variant="outline"
                     loading={acting}
-                    onClick={() => void refund()}
+                    onClick={() => setConfirmRefund(true)}
                   >
                     Refund order
                   </Button>
@@ -393,6 +396,23 @@ function OrderDetailContent() {
           </CardContent>
         </Card>
       </div>
+
+      <ConfirmDialog
+        open={confirmRefund}
+        onOpenChange={setConfirmRefund}
+        title="Refund this order?"
+        description={
+          <>
+            “{order.listingTitleSnapshot}” —{" "}
+            {formatPrice(order.amount, order.currency ?? "BDT")} will be
+            refunded to the buyer and the item will go back on sale. This
+            cannot be undone.
+          </>
+        }
+        confirmLabel="Yes, refund"
+        loading={acting}
+        onConfirm={() => void refund()}
+      />
     </div>
   );
 }
