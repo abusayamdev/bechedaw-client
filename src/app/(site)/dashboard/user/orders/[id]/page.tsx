@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { CheckCircle2, Circle, Info } from "lucide-react";
 
 import { apiFetch } from "@/lib/api-client";
@@ -20,9 +20,11 @@ import {
   type OrderData,
 } from "@/components/orders/order-meta";
 
-export default function OrderDetailPage() {
+function OrderDetailContent() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const paymentOutcome = searchParams.get("payment") ?? "";
   const [order, setOrder] = React.useState<OrderData | null>(null);
   const [error, setError] = React.useState("");
   const [notice, setNotice] = React.useState("");
@@ -30,6 +32,22 @@ export default function OrderDetailPage() {
   const [comment, setComment] = React.useState("");
   const [reviewed, setReviewed] = React.useState(false);
   const [submitting, setSubmitting] = React.useState(false);
+  const [paying, setPaying] = React.useState(false);
+
+  async function payNow() {
+    setNotice("");
+    setPaying(true);
+    try {
+      const payment = await apiFetch<{ redirectUrl: string }>("/payments/checkout", {
+        method: "POST",
+        body: JSON.stringify({ orderId: params.id }),
+      });
+      window.location.href = payment.redirectUrl;
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Could not start the payment.");
+      setPaying(false);
+    }
+  }
 
   const load = React.useCallback(async () => {
     try {
@@ -121,6 +139,19 @@ export default function OrderDetailPage() {
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <div className="space-y-4">
+        {paymentOutcome === "success" ? (
+          <p role="status" className="rounded-lg border border-success/30 bg-success-soft px-4 py-3 text-sm font-medium text-foreground">
+            Payment received — your order is confirmed.
+          </p>
+        ) : paymentOutcome === "fail" ? (
+          <p role="alert" className="rounded-lg border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-foreground">
+            The payment did not go through. You can try paying again below.
+          </p>
+        ) : paymentOutcome === "cancel" ? (
+          <p role="status" className="rounded-lg border border-warning/30 bg-warning-soft px-4 py-3 text-sm text-foreground">
+            Payment was cancelled. Your order is still waiting for payment.
+          </p>
+        ) : null}
         <Card className="gap-0 py-0">
           <CardContent className="space-y-3 p-4">
             <div className="flex items-start gap-3">
@@ -155,6 +186,11 @@ export default function OrderDetailPage() {
               </p>
             ) : null}
             <div className="flex flex-wrap gap-2">
+              {order.status === "pending" && order.paymentStatus !== "paid" ? (
+                <Button loading={paying} onClick={() => void payNow()}>
+                  Pay now
+                </Button>
+              ) : null}
               {order.status === "shipped" ? (
                 <Button onClick={() => void act("deliver")}>Mark as delivered</Button>
               ) : null}
@@ -250,5 +286,20 @@ export default function OrderDetailPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function OrderDetailPage() {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="space-y-4" aria-busy="true">
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-32 w-full" />
+        </div>
+      }
+    >
+      <OrderDetailContent />
+    </React.Suspense>
   );
 }

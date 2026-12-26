@@ -12,10 +12,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { orderStatusVariant, type OrderData } from "@/components/orders/order-meta";
 
-interface OverviewData {
+interface BuyerOverview {
   totalOrders: number;
+  activeOrders: number;
+  deliveredOrders: number;
   totalSpent: number;
   wishlistCount: number;
+  reviewsCount: number;
+  monthlySpending: { _id: string; spent: number; orders: number }[];
+}
+
+interface OverviewData extends BuyerOverview {
   recentOrders: OrderData[];
   recentReviews: { _id: string; listingTitle?: string | null; rating: number; comment: string; createdAt: string }[];
 }
@@ -28,19 +35,14 @@ export default function UserOverviewPage() {
     let cancelled = false;
     (async () => {
       try {
-        const [orders, reviews, profile] = await Promise.all([
+        const [overview, orders, reviews] = await Promise.all([
+          apiFetch<BuyerOverview>("/users/me/overview"),
           apiFetch<OrderData[]>("/orders/me"),
           apiFetch<{ _id: string; listingTitle?: string | null; rating: number; comment: string; createdAt: string }[]>("/reviews/me"),
-          apiFetch<{ wishlist?: string[] }>("/users/me"),
         ]);
         if (cancelled) return;
-        const totalSpent = (orders ?? [])
-          .filter((o) => o.paymentStatus === "paid" && o.status !== "cancelled")
-          .reduce((sum, o) => sum + o.amount, 0);
         setData({
-          totalOrders: orders?.length ?? 0,
-          totalSpent,
-          wishlistCount: profile?.wishlist?.length ?? 0,
+          ...overview,
           recentOrders: (orders ?? []).slice(0, 5),
           recentReviews: (reviews ?? []).slice(0, 5),
         });
@@ -64,8 +66,8 @@ export default function UserOverviewPage() {
   if (!data) {
     return (
       <div className="space-y-4" aria-busy="true">
-        <div className="grid gap-4 sm:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-24 w-full" />
           ))}
         </div>
@@ -76,13 +78,15 @@ export default function UserOverviewPage() {
 
   const stats = [
     { label: "Total Orders", value: String(data.totalOrders), Icon: Package },
+    { label: "Active Orders", value: String(data.activeOrders), Icon: Package },
     { label: "Total Spent", value: formatPrice(data.totalSpent), Icon: CreditCard },
     { label: "Wishlist", value: String(data.wishlistCount), Icon: Heart },
   ];
+  const maxMonthlySpent = Math.max(1, ...data.monthlySpending.map((m) => m.spent));
 
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {stats.map(({ label, value, Icon }) => (
           <Card key={label} className="gap-0 py-0">
             <CardContent className="space-y-2 p-4">
@@ -95,6 +99,33 @@ export default function UserOverviewPage() {
           </Card>
         ))}
       </div>
+
+      <Card className="gap-0 py-0">
+        <CardHeader className="pt-5">
+          <CardTitle>Monthly spending (last 6 months)</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2.5 pb-5">
+          {data.monthlySpending.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No paid orders yet.</p>
+          ) : (
+            data.monthlySpending.map((m) => (
+              <div key={m._id} className="flex items-center gap-3 text-sm">
+                <span className="w-16 shrink-0 text-muted-foreground">{m._id}</span>
+                <span className="h-3 min-w-1 flex-1 overflow-hidden rounded-full bg-surface-muted">
+                  <span
+                    aria-hidden="true"
+                    className="block h-full rounded-full bg-primary"
+                    style={{ width: `${Math.max(4, (m.spent / maxMonthlySpent) * 100)}%` }}
+                  />
+                </span>
+                <span className="w-24 shrink-0 text-right font-medium">
+                  {formatPrice(m.spent)}
+                </span>
+              </div>
+            ))
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="gap-0 py-0">

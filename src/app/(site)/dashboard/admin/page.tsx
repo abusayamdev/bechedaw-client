@@ -9,13 +9,48 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 interface Analytics {
   totals: { users: number; sellers: number; listings: number; orders: number; revenue: number };
   usersByRole: Record<string, number>;
   sellersByStatus: { pending: number; approved: number; rejected: number };
   listingsByStatus: Record<string, number>;
+  ordersByStatus: Record<string, number>;
+  paymentsByStatus: Record<string, number>;
+  pendingApplications: number;
   monthlyUsers: { _id: string; count: number }[];
+  monthlyOrders: { _id: string; count: number }[];
+  monthlySales: { _id: string; revenue: number; payments: number }[];
+  popularCategories: { name: string; listings: number; avgPrice: number }[];
+}
+
+function BarRow({
+  label,
+  value,
+  display,
+  max,
+  tone = "bg-primary",
+}: {
+  label: string;
+  value: number;
+  display?: string;
+  max: number;
+  tone?: string;
+}) {
+  return (
+    <div className="flex items-center gap-3 text-sm">
+      <span className="w-16 shrink-0 truncate text-muted-foreground">{label}</span>
+      <span className="h-3 min-w-1 flex-1 overflow-hidden rounded-full bg-surface-muted">
+        <span
+          aria-hidden="true"
+          className={cn("block h-full rounded-full", tone)}
+          style={{ width: `${Math.max(4, (value / max) * 100)}%` }}
+        />
+      </span>
+      <span className="w-20 shrink-0 text-right font-medium">{display ?? value}</span>
+    </div>
+  );
 }
 
 export default function AdminOverviewPage() {
@@ -70,7 +105,12 @@ export default function AdminOverviewPage() {
     { label: "Orders", value: String(data.totals.orders), Icon: ShoppingBag },
     { label: "Revenue (paid)", value: formatPrice(data.totals.revenue), Icon: CreditCard },
   ];
-  const maxMonthly = Math.max(1, ...data.monthlyUsers.map((m) => m.count));
+  const maxMonthlyUsers = Math.max(1, ...data.monthlyUsers.map((m) => m.count));
+  const maxMonthlyOrders = Math.max(1, ...data.monthlyOrders.map((m) => m.count));
+  const maxMonthlyRevenue = Math.max(1, ...data.monthlySales.map((m) => m.revenue));
+  const maxCategory = Math.max(1, ...data.popularCategories.map((c) => c.listings));
+  const listingStatuses = Object.entries(data.listingsByStatus);
+  const orderStatuses = Object.entries(data.ordersByStatus);
 
   return (
     <div className="space-y-6">
@@ -91,25 +131,38 @@ export default function AdminOverviewPage() {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="gap-0 py-0">
           <CardHeader className="pt-5">
-            <CardTitle>Sellers by status</CardTitle>
+            <CardTitle>Monthly orders (last 6 months)</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-3 pb-5">
-            {(
-              [
-                ["Pending", data.sellersByStatus.pending, "warning"],
-                ["Approved", data.sellersByStatus.approved, "success"],
-                ["Rejected", data.sellersByStatus.rejected, "danger"],
-              ] as const
-            ).map(([label, count, variant]) => (
-              <div key={label} className="flex items-center justify-between">
-                <Badge variant={variant}>{label}</Badge>
-                <span className="text-sm font-semibold">{count}</span>
-              </div>
-            ))}
-            <p className="pt-1 text-xs text-muted-foreground">
-              Users by role — admin: {data.usersByRole.admin ?? 0} · user:{" "}
-              {data.usersByRole.user ?? 0} · seller: {data.usersByRole.seller ?? 0}
-            </p>
+          <CardContent className="space-y-2.5 pb-5">
+            {data.monthlyOrders.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No orders yet.</p>
+            ) : (
+              data.monthlyOrders.map((m) => (
+                <BarRow key={m._id} label={m._id} value={m.count} max={maxMonthlyOrders} />
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="gap-0 py-0">
+          <CardHeader className="pt-5">
+            <CardTitle>Monthly revenue — paid (last 6 months)</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2.5 pb-5">
+            {data.monthlySales.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No paid payments yet.</p>
+            ) : (
+              data.monthlySales.map((m) => (
+                <BarRow
+                  key={m._id}
+                  label={m._id}
+                  value={m.revenue}
+                  display={formatPrice(m.revenue)}
+                  max={maxMonthlyRevenue}
+                  tone="bg-success"
+                />
+              ))
+            )}
           </CardContent>
         </Card>
 
@@ -122,17 +175,98 @@ export default function AdminOverviewPage() {
               <p className="text-sm text-muted-foreground">No sign-ups yet.</p>
             ) : (
               data.monthlyUsers.map((m) => (
-                <div key={m._id} className="flex items-center gap-3 text-sm">
-                  <span className="w-16 shrink-0 text-muted-foreground">{m._id}</span>
-                  <span
-                    aria-hidden="true"
-                    className="h-3 rounded-full bg-primary"
-                    style={{ width: `${Math.max(4, (m.count / maxMonthly) * 100)}%` }}
-                  />
-                  <span className="font-medium">{m.count}</span>
-                </div>
+                <BarRow key={m._id} label={m._id} value={m.count} max={maxMonthlyUsers} />
               ))
             )}
+          </CardContent>
+        </Card>
+
+        <Card className="gap-0 py-0">
+          <CardHeader className="pt-5">
+            <CardTitle>Popular categories</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2.5 pb-5">
+            {data.popularCategories.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No listings yet.</p>
+            ) : (
+              data.popularCategories.map((c) => (
+                <BarRow
+                  key={c.name}
+                  label={c.name}
+                  value={c.listings}
+                  display={`${c.listings} · ${formatPrice(c.avgPrice)}`}
+                  max={maxCategory}
+                />
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="gap-0 py-0">
+          <CardHeader className="pt-5">
+            <CardTitle>Platform activity</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 pb-5">
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Listings by status
+              </p>
+              {listingStatuses.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No listings yet.</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {listingStatuses.map(([status, count]) => (
+                    <Badge key={status} variant="secondary">
+                      {status}: {count}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Orders by status
+              </p>
+              {orderStatuses.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No orders yet.</p>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {orderStatuses.map(([status, count]) => (
+                    <Badge key={status} variant="secondary">
+                      {status}: {count}
+                    </Badge>
+                  ))}
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="gap-0 py-0">
+          <CardHeader className="pt-5">
+            <CardTitle>Sellers &amp; applications</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 pb-5">
+            {(
+              [
+                ["Pending sellers", data.sellersByStatus.pending, "warning"],
+                ["Approved sellers", data.sellersByStatus.approved, "success"],
+                ["Rejected sellers", data.sellersByStatus.rejected, "danger"],
+              ] as const
+            ).map(([label, count, variant]) => (
+              <div key={label} className="flex items-center justify-between">
+                <Badge variant={variant}>{label}</Badge>
+                <span className="text-sm font-semibold">{count}</span>
+              </div>
+            ))}
+            <div className="flex items-center justify-between border-t border-border pt-2">
+              <span className="text-sm">Pending seller applications</span>
+              <span className="text-sm font-semibold">{data.pendingApplications}</span>
+            </div>
+            <p className="pt-1 text-xs text-muted-foreground">
+              Users by role — admin: {data.usersByRole.admin ?? 0} · user:{" "}
+              {data.usersByRole.user ?? 0} · seller: {data.usersByRole.seller ?? 0}
+            </p>
           </CardContent>
         </Card>
       </div>

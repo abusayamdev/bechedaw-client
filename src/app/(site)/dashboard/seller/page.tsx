@@ -22,14 +22,25 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { orderStatusVariant, type OrderData } from "@/components/orders/order-meta";
 
-interface SellerOverview {
+interface SellerAnalytics {
+  totals: {
+    totalOrders: number;
+    paidOrders: number;
+    revenue: number;
+    pendingShipments: number;
+    delivered: number;
+  };
+  ordersByStatus: Record<string, number>;
+  listingsByStatus: Record<string, number>;
+  monthlySales: { _id: string; revenue: number; orders: number }[];
+  topListings: { title: string; orders: number; revenue: number }[];
+}
+
+interface SellerOverview extends SellerAnalytics {
   totalListings: number;
   pendingListings: number;
   approvedListings: number;
   soldListings: number;
-  totalOrders: number;
-  revenue: number;
-  pendingShipments: number;
   recentOrders: OrderData[];
 }
 
@@ -54,23 +65,19 @@ export default function SellerOverviewPage() {
     let cancelled = false;
     (async () => {
       try {
-        const [mine, sales] = await Promise.all([
-          apiFetch<{ status: string }[]>("/listings/seller/listings?page=1&limit=100"),
+        const [analytics, sales] = await Promise.all([
+          apiFetch<SellerAnalytics>("/orders/sales/analytics"),
           apiFetch<OrderData[]>("/orders/sales/me"),
         ]);
         if (cancelled) return;
-        const totalListings = mine?.length ?? 0;
-        const revenue = (sales ?? [])
-          .filter((o) => o.paymentStatus === "paid" && o.status !== "cancelled")
-          .reduce((sum, o) => sum + o.amount, 0);
+        const byStatus = analytics.listingsByStatus ?? {};
+        const totalListings = Object.values(byStatus).reduce((sum, n) => sum + n, 0);
         setStats({
+          ...analytics,
           totalListings,
-          pendingListings: mine.filter((l) => l.status === "pending").length,
-          approvedListings: mine.filter((l) => l.status === "approved").length,
-          soldListings: mine.filter((l) => l.status === "sold").length,
-          totalOrders: sales?.length ?? 0,
-          revenue,
-          pendingShipments: (sales ?? []).filter((o) => o.status === "confirmed").length,
+          pendingListings: byStatus.pending ?? 0,
+          approvedListings: byStatus.approved ?? 0,
+          soldListings: byStatus.sold ?? 0,
           recentOrders: (sales ?? []).slice(0, 5),
         });
       } catch (e) {
@@ -147,9 +154,11 @@ export default function SellerOverviewPage() {
 
   const cards = [
     { label: "Total Listings", value: String(stats.totalListings), sub: `${stats.approvedListings} active · ${stats.pendingListings} pending · ${stats.soldListings} sold`, Icon: ClipboardList },
-    { label: "Orders Received", value: String(stats.totalOrders), sub: `${stats.pendingShipments} pending shipment${stats.pendingShipments === 1 ? "" : "s"}`, Icon: ShoppingBag },
-    { label: "Sales Revenue", value: formatPrice(stats.revenue), sub: "paid orders", Icon: CreditCard },
+    { label: "Orders Received", value: String(stats.totals.totalOrders), sub: `${stats.totals.pendingShipments} pending shipment${stats.totals.pendingShipments === 1 ? "" : "s"} · ${stats.totals.delivered} delivered`, Icon: ShoppingBag },
+    { label: "Sales Revenue", value: formatPrice(stats.totals.revenue), sub: `${stats.totals.paidOrders} paid order${stats.totals.paidOrders === 1 ? "" : "s"}`, Icon: CreditCard },
   ];
+  const maxMonthlyRevenue = Math.max(1, ...stats.monthlySales.map((m) => m.revenue));
+  const maxTopOrders = Math.max(1, ...stats.topListings.map((t) => t.orders));
 
   return (
     <div className="space-y-6">
@@ -166,6 +175,64 @@ export default function SellerOverviewPage() {
             </CardContent>
           </Card>
         ))}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card className="gap-0 py-0">
+          <CardHeader className="pt-5">
+            <CardTitle>Monthly sales (last 6 months)</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2.5 pb-5">
+            {stats.monthlySales.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No paid sales yet.</p>
+            ) : (
+              stats.monthlySales.map((m) => (
+                <div key={m._id} className="flex items-center gap-3 text-sm">
+                  <span className="w-16 shrink-0 text-muted-foreground">{m._id}</span>
+                  <span className="h-3 min-w-1 flex-1 overflow-hidden rounded-full bg-surface-muted">
+                    <span
+                      aria-hidden="true"
+                      className="block h-full rounded-full bg-primary"
+                      style={{ width: `${Math.max(4, (m.revenue / maxMonthlyRevenue) * 100)}%` }}
+                    />
+                  </span>
+                  <span className="w-24 shrink-0 text-right font-medium">
+                    {formatPrice(m.revenue)}
+                  </span>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="gap-0 py-0">
+          <CardHeader className="pt-5">
+            <CardTitle>Top listings</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2.5 pb-5">
+            {stats.topListings.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No orders yet.</p>
+            ) : (
+              stats.topListings.map((t) => (
+                <div key={t.title} className="flex items-center gap-3 text-sm">
+                  <span className="w-32 shrink-0 truncate" title={t.title}>
+                    {t.title}
+                  </span>
+                  <span className="h-3 min-w-1 flex-1 overflow-hidden rounded-full bg-surface-muted">
+                    <span
+                      aria-hidden="true"
+                      className="block h-full rounded-full bg-info"
+                      style={{ width: `${Math.max(4, (t.orders / maxTopOrders) * 100)}%` }}
+                    />
+                  </span>
+                  <span className="w-24 shrink-0 text-right font-medium">
+                    {t.orders} order{t.orders === 1 ? "" : "s"}
+                  </span>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
       </div>
 
       <Card className="gap-0 py-0">
