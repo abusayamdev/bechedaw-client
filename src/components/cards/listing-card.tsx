@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useWishlist } from "@/components/wishlist/wishlist-provider";
+import { Stars } from "@/components/reviews/stars";
 
 /** Listing condition values from the approved data model (DAT-003). */
 export type ListingCondition = "new" | "like-new" | "used" | "refurbished";
@@ -46,6 +47,8 @@ export interface ListingCardData {
   isFeatured?: boolean;
   sellerName?: string;
   views?: number;
+  ratingAvg?: number;
+  ratingCount?: number;
   createdAt?: string;
 }
 
@@ -167,6 +170,18 @@ function ListingCard({
             </>
           ) : null}
         </p>
+
+        {listing.ratingCount && listing.ratingCount > 0 ? (
+          <p className="flex items-center gap-1.5 text-sm">
+            <Stars value={listing.ratingAvg ?? 0} starClassName="size-3.5" />
+            <span className="font-semibold text-foreground">
+              {(listing.ratingAvg ?? 0).toFixed(1)}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              ({listing.ratingCount} review{listing.ratingCount === 1 ? "" : "s"})
+            </span>
+          </p>
+        ) : null}
 
         <div className="mt-auto pt-2">
           <div className="flex items-center justify-between gap-2 border-t border-border pt-3">

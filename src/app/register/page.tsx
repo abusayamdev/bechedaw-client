@@ -133,8 +133,8 @@ export default function RegisterPage() {
         router.push("/login");
         return;
       }
-      // Land on Home after sign-up; the Dashboard menu routes by role.
-      router.push("/");
+      // New accounts start as buyers — land on the buyer dashboard.
+      router.push("/dashboard/user");
     } catch {
       setNoticeKind("error");
       setNotice("Could not reach the server. Please try again.");

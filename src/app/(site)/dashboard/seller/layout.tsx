@@ -1,12 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ClipboardList,
   LayoutDashboard,
   PlusCircle,
   ShoppingBag,
+  ShoppingCart,
   Star,
   UserRound,
 } from "lucide-react";
@@ -20,7 +21,8 @@ const navItems: DashboardNavItem[] = [
   { label: "My Listings", href: "/dashboard/seller/listings", icon: <ClipboardList aria-hidden="true" /> },
   { label: "Create Listing", href: "/dashboard/seller/listings/create", icon: <PlusCircle aria-hidden="true" /> },
   { label: "My Sales", href: "/dashboard/seller/sales", icon: <ShoppingBag aria-hidden="true" /> },
-  { label: "My Purchases", href: "/dashboard/seller/purchases", icon: <Star aria-hidden="true" /> },
+  { label: "My Purchases", href: "/dashboard/seller/purchases", icon: <ShoppingCart aria-hidden="true" /> },
+  { label: "My Reviews", href: "/dashboard/seller/reviews", icon: <Star aria-hidden="true" /> },
   { label: "Profile", href: "/dashboard/seller/profile", icon: <UserRound aria-hidden="true" /> },
 ];
 
@@ -32,6 +34,7 @@ const navItems: DashboardNavItem[] = [
  */
 export default function SellerLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname() ?? ""; // shared order detail has no seller shell
   const { data, isPending } = authClient.useSession();
   const rawUser = data?.user;
   const user = rawUser as
@@ -69,7 +72,16 @@ export default function SellerLayout({ children }: { children: React.ReactNode }
     );
   }
 
-  const title = "Seller Dashboard";
+  const title = (() => {
+    if (pathname === "/dashboard/seller") return "Seller Overview";
+    if (pathname.startsWith("/dashboard/seller/listings/create")) return "Create Listing";
+    if (pathname.startsWith("/dashboard/seller/listings")) return "My Listings";
+    if (pathname.startsWith("/dashboard/seller/sales")) return "My Sales";
+    if (pathname.startsWith("/dashboard/seller/purchases")) return "My Purchases";
+    if (pathname.startsWith("/dashboard/seller/reviews")) return "My Reviews";
+    if (pathname.startsWith("/dashboard/seller/profile")) return "Seller Profile";
+    return "Seller Dashboard";
+  })();
 
   return (
     <DashboardShell

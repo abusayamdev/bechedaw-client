@@ -26,8 +26,10 @@ const navItems: DashboardNavItem[] = [
 ];
 
 /**
- * Buyer dashboard area. Guests go to /login, admins to the admin
- * dashboard. Sellers may use this area too (they keep buyer features).
+ * Buyer dashboard area (role "user" only). Guests go to /login, admins
+ * to the admin dashboard, and sellers to the seller dashboard — except
+ * the wishlist, which sellers share as buyers. Buying as a seller lives
+ * in the seller area's Purchases page.
  */
 export default function UserDashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -37,6 +39,8 @@ export default function UserDashboardLayout({ children }: { children: React.Reac
   const user = rawUser as
     | (typeof rawUser & { role?: string })
     | undefined;
+  const sellerOnWishlist =
+    user?.role === "seller" && pathname.startsWith("/dashboard/user/wishlist");
 
   React.useEffect(() => {
     if (isPending) return;
@@ -44,8 +48,13 @@ export default function UserDashboardLayout({ children }: { children: React.Reac
       router.replace("/login");
     } else if (user?.role === "admin") {
       router.replace("/dashboard/admin");
+    } else if (
+      user?.role === "seller" &&
+      !pathname.startsWith("/dashboard/user/wishlist")
+    ) {
+      router.replace("/dashboard/seller");
     }
-  }, [isPending, data?.session, router, user?.role]);
+  }, [isPending, data?.session, router, user?.role, pathname]);
 
   if (isPending) {
     return (
@@ -56,7 +65,9 @@ export default function UserDashboardLayout({ children }: { children: React.Reac
     );
   }
 
-  if (!user) {
+  if (!user || (user.role === "seller" && !sellerOnWishlist)) {
+    // Skeleton while redirecting sellers/admins to their own dashboards
+    // (and instead of null, for instant-navigation validation).
     return (
       <div className="mx-auto w-full max-w-6xl space-y-4 p-4 sm:p-6 lg:p-8" aria-busy="true">
         <Skeleton className="h-9 w-56" />

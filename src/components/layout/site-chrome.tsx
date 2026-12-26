@@ -25,6 +25,7 @@ function SiteChrome({ children }: { children: React.ReactNode }) {
         name: sessionUser.name,
         avatarUrl: sessionUser.image ?? undefined,
         isSeller: sessionUser.role === "seller",
+        role: sessionUser.role,
       }
     : null;
 

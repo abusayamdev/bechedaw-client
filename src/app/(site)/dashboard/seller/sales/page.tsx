@@ -6,6 +6,7 @@ import { Clock3 } from "lucide-react";
 
 import { apiFetch } from "@/lib/api-client";
 import { authClient } from "@/lib/auth-client";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatPrice } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -36,6 +37,8 @@ export default function SellerSalesPage() {
   const [rows, setRows] = React.useState<OrderData[] | null>(null);
   const [error, setError] = React.useState("");
   const [notice, setNotice] = React.useState("");
+  const [shipTarget, setShipTarget] = React.useState<OrderData | null>(null);
+  const [shipping, setShipping] = React.useState(false);
 
   const load = React.useCallback(async () => {
     try {
@@ -65,11 +68,15 @@ export default function SellerSalesPage() {
 
   async function ship(id: string) {
     setNotice("");
+    setShipping(true);
     try {
       await apiFetch(`/orders/${id}/ship`, { method: "POST" });
+      setShipTarget(null);
       await load();
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "Could not ship this order.");
+    } finally {
+      setShipping(false);
     }
   }
 
@@ -145,7 +152,7 @@ export default function SellerSalesPage() {
                         <Link href={`/dashboard/orders/${o._id}`}>View</Link>
                       </Button>
                       {o.status === "confirmed" ? (
-                        <Button size="sm" onClick={() => void ship(o._id)}>
+                        <Button size="sm" onClick={() => setShipTarget(o)}>
                           Mark shipped
                         </Button>
                       ) : null}
@@ -157,6 +164,29 @@ export default function SellerSalesPage() {
           </TableBody>
         </Table>
       </div>
+
+      <ConfirmDialog
+        open={shipTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setShipTarget(null);
+        }}
+        tone="primary"
+        title="Mark this order as shipped?"
+        description={
+          shipTarget ? (
+            <>
+              “{shipTarget.listingTitleSnapshot}” will be marked shipped and
+              the buyer will be able to confirm delivery. Make sure the parcel
+              is handed over before confirming.
+            </>
+          ) : null
+        }
+        confirmLabel="Yes, mark shipped"
+        loading={shipping}
+        onConfirm={() => {
+          if (shipTarget) void ship(shipTarget._id);
+        }}
+      />
     </div>
   );
 }

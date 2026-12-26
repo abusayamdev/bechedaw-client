@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { TriangleAlert } from "lucide-react";
+import { PackageCheck, TriangleAlert } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,8 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   loading?: boolean;
+  /** "danger" (red, destructive) or "primary" (neutral confirmation). */
+  tone?: "danger" | "primary";
   onConfirm: () => void;
 }
 
@@ -31,6 +33,7 @@ export function ConfirmDialog({
   confirmLabel = "Confirm",
   cancelLabel = "Cancel",
   loading = false,
+  tone = "danger",
   onConfirm,
 }: ConfirmDialogProps) {
   return (
@@ -47,8 +50,19 @@ export function ConfirmDialog({
           )}
         >
           <div className="flex items-start gap-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-danger-soft text-danger">
-              <TriangleAlert className="size-5" aria-hidden="true" />
+            <span
+              className={cn(
+                "flex size-10 shrink-0 items-center justify-center rounded-full",
+                tone === "danger"
+                  ? "bg-danger-soft text-danger"
+                  : "bg-primary-soft text-primary",
+              )}
+            >
+              {tone === "danger" ? (
+                <TriangleAlert className="size-5" aria-hidden="true" />
+              ) : (
+                <PackageCheck className="size-5" aria-hidden="true" />
+              )}
             </span>
             <div className="min-w-0">
               <DialogPrimitive.Title className="text-lg font-bold text-foreground">
@@ -70,7 +84,7 @@ export function ConfirmDialog({
             </Button>
             <Button
               type="button"
-              variant="danger"
+              variant={tone === "danger" ? "danger" : "primary"}
               loading={loading}
               onClick={onConfirm}
             >

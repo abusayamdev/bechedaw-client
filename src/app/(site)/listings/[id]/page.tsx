@@ -10,12 +10,21 @@ import { apiFetch } from "@/lib/api-client";
 import { formatPrice } from "@/lib/format";
 import { type ListingCardData, conditionLabels } from "@/components/cards/listing-card";
 import { useWishlist } from "@/components/wishlist/wishlist-provider";
+import { Stars } from "@/components/reviews/stars";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Container } from "@/components/layout/container";
 import { cn } from "@/lib/utils";
+
+interface ListingReview {
+  _id: string;
+  reviewerName?: string | null;
+  rating: number;
+  comment: string;
+  createdAt: string;
+}
 
 export default function ListingDetailPage() {
   const params = useParams<{ id: string }>();
@@ -24,6 +33,7 @@ export default function ListingDetailPage() {
   const [selected, setSelected] = React.useState(0);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState("");
+  const [reviews, setReviews] = React.useState<ListingReview[] | null>(null);
   const { isSaved, toggle } = useWishlist();
   const saved = listing ? isSaved(listing._id) : false;
 
@@ -39,6 +49,20 @@ export default function ListingDetailPage() {
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    apiFetch<ListingReview[]>(`/reviews/listing/${id}`)
+      .then((data) => {
+        if (!cancelled) setReviews(Array.isArray(data) ? data : []);
+      })
+      .catch(() => {
+        if (!cancelled) setReviews([]);
       });
     return () => {
       cancelled = true;
@@ -128,6 +152,19 @@ export default function ListingDetailPage() {
           <h1 className="mt-1 text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">
             {listing.title}
           </h1>
+          {listing.ratingCount && listing.ratingCount > 0 ? (
+            <a href="#listing-reviews" className="mt-2 flex items-center gap-2 text-sm">
+              <Stars value={listing.ratingAvg ?? 0} />
+              <span className="font-semibold text-foreground">
+                {(listing.ratingAvg ?? 0).toFixed(1)}
+              </span>
+              <span className="text-muted-foreground underline-offset-4 hover:underline">
+                {listing.ratingCount} review{listing.ratingCount === 1 ? "" : "s"}
+              </span>
+            </a>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">No reviews yet</p>
+          )}
           <p className="mt-3 text-3xl font-bold text-primary">
             {formatPrice(listing.price, listing.currency ?? "BDT")}
           </p>
@@ -184,6 +221,70 @@ export default function ListingDetailPage() {
         <p className="mt-3 leading-relaxed whitespace-pre-line text-foreground">
           {listing.description}
         </p>
+      </section>
+
+      <section id="listing-reviews" aria-labelledby="listing-reviews-heading" className="mt-12 max-w-3xl scroll-mt-24">
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 id="listing-reviews-heading" className="text-xl font-bold text-foreground">
+            Reviews
+          </h2>
+          {listing.ratingCount && listing.ratingCount > 0 ? (
+            <span className="flex items-center gap-2 text-sm">
+              <Stars value={listing.ratingAvg ?? 0} />
+              <strong>{(listing.ratingAvg ?? 0).toFixed(1)}</strong>
+              <span className="text-muted-foreground">
+                based on {listing.ratingCount} review{listing.ratingCount === 1 ? "" : "s"}
+              </span>
+            </span>
+          ) : null}
+        </div>
+
+        {reviews === null ? (
+          <div className="mt-4 space-y-3" aria-busy="true">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <Skeleton key={i} className="h-24 w-full rounded-xl" />
+            ))}
+          </div>
+        ) : reviews.length === 0 ? (
+          <p className="mt-4 rounded-xl border border-dashed border-input bg-surface px-6 py-10 text-center text-sm text-muted-foreground">
+            No reviews yet for this item. Buyers can review it after delivery.
+          </p>
+        ) : (
+          <ul className="mt-4 space-y-3">
+            {reviews.map((r) => (
+              <li key={r._id}>
+                <Card className="gap-0 py-0">
+                  <CardContent className="space-y-2 p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="flex items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="flex size-8 items-center justify-center rounded-full bg-primary-soft text-xs font-bold text-primary"
+                        >
+                          {(r.reviewerName ?? "?").slice(0, 2).toUpperCase()}
+                        </span>
+                        <span className="text-sm font-semibold">
+                          {r.reviewerName ?? "Verified buyer"}
+                        </span>
+                      </span>
+                      <span className="flex items-center gap-2">
+                        <Stars value={r.rating} starClassName="size-3.5" />
+                        <time className="text-xs text-muted-foreground" dateTime={r.createdAt}>
+                          {new Date(r.createdAt).toLocaleDateString(undefined, {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </time>
+                      </span>
+                    </div>
+                    <p className="text-sm leading-relaxed text-foreground">{r.comment}</p>
+                  </CardContent>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
     </Container>
   );

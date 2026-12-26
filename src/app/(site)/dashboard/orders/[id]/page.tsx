@@ -21,6 +21,7 @@ import {
 } from "@/components/orders/order-meta";
 import { OrderThumb } from "@/components/orders/order-thumb";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { StarRatingInput } from "@/components/reviews/stars";
 
 interface MeData {
   id: string;
@@ -48,6 +49,7 @@ function OrderDetailContent() {
   const [paying, setPaying] = React.useState(false);
   const [acting, setActing] = React.useState(false);
   const [confirmRefund, setConfirmRefund] = React.useState(false);
+  const [confirmShip, setConfirmShip] = React.useState(false);
 
   async function payNow() {
     setNotice("");
@@ -106,6 +108,7 @@ function OrderDetailContent() {
     setActing(true);
     try {
       await apiFetch(`/orders/${params.id}/${action}`, { method: "POST" });
+      if (action === "ship") setConfirmShip(false);
       await load();
     } catch (e) {
       setNotice(e instanceof Error ? e.message : "Action failed.");
@@ -265,7 +268,7 @@ function OrderDetailContent() {
                   </Button>
                 ) : null}
                 {isSeller && order.status === "confirmed" ? (
-                  <Button loading={acting} onClick={() => void act("ship")}>
+                  <Button loading={acting} onClick={() => setConfirmShip(true)}>
                     Mark as shipped
                   </Button>
                 ) : null}
@@ -362,19 +365,8 @@ function OrderDetailContent() {
             ) : (
               <form onSubmit={submitReview} className="space-y-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="review-rating">Rating (1–5)</Label>
-                  <select
-                    id="review-rating"
-                    value={rating}
-                    onChange={(e) => setRating(Number(e.target.value))}
-                    className="h-10 w-full rounded-lg border border-input bg-surface px-3 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    {[5, 4, 3, 2, 1].map((n) => (
-                      <option key={n} value={n}>
-                        {n} star{n > 1 ? "s" : ""}
-                      </option>
-                    ))}
-                  </select>
+                  <Label>Your rating</Label>
+                  <StarRatingInput value={rating} onChange={setRating} />
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="review-comment">Comment</Label>
@@ -412,6 +404,23 @@ function OrderDetailContent() {
         confirmLabel="Yes, refund"
         loading={acting}
         onConfirm={() => void refund()}
+      />
+
+      <ConfirmDialog
+        open={confirmShip}
+        onOpenChange={setConfirmShip}
+        tone="primary"
+        title="Mark this order as shipped?"
+        description={
+          <>
+            “{order.listingTitleSnapshot}” will be marked shipped and the
+            buyer will be able to confirm delivery. Make sure the parcel is
+            handed over before confirming.
+          </>
+        }
+        confirmLabel="Yes, mark shipped"
+        loading={acting}
+        onConfirm={() => void act("ship")}
       />
     </div>
   );

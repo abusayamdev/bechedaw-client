@@ -41,8 +41,10 @@ export interface NavbarUser {
   name: string;
   /** Optional avatar URL; initials are shown when absent. */
   avatarUrl?: string;
-  /** Shows “My Listings” (LAY-002 — sellers only). */
+  /** Shows "My Listings" (LAY-002 — sellers only). */
   isSeller?: boolean;
+  /** Account role — drives which dashboard links are shown. */
+  role?: string;
 }
 
 export interface NavbarLink {
@@ -225,15 +227,32 @@ function Navbar({
                     </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuItem asChild>
-                    <Link href="/dashboard/orders">
-                      <ShoppingBag aria-hidden="true" /> My Orders
+                    <Link
+                      href={
+                        user.role === "admin"
+                          ? "/dashboard/admin/orders"
+                          : user.role === "seller"
+                            ? "/dashboard/seller/purchases"
+                            : "/dashboard/user/orders"
+                      }
+                    >
+                      <ShoppingBag aria-hidden="true" />{" "}
+                      {user.role === "admin" ? "Manage Orders" : "My Orders"}
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/dashboard/profile">
-                      <Settings aria-hidden="true" /> Profile Settings
-                    </Link>
-                  </DropdownMenuItem>
+                  {user.role !== "admin" ? (
+                    <DropdownMenuItem asChild>
+                      <Link
+                        href={
+                          user.role === "seller"
+                            ? "/dashboard/seller/profile"
+                            : "/dashboard/user/profile"
+                        }
+                      >
+                        <Settings aria-hidden="true" /> Profile Settings
+                      </Link>
+                    </DropdownMenuItem>
+                  ) : null}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     destructive

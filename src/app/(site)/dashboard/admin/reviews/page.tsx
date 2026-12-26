@@ -71,6 +71,17 @@ export default function AdminReviewsPage() {
     }
   }
 
+  async function restore(id: string) {
+    setNotice("");
+    try {
+      await apiFetch(`/admin/reviews/${id}/restore`, { method: "POST" });
+      setNotice("Review restored and visible again.");
+      await load();
+    } catch (e) {
+      setNotice(e instanceof Error ? e.message : "Could not restore this review.");
+    }
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
@@ -157,7 +168,9 @@ export default function AdminReviewsPage() {
                           </Button>
                         )
                       ) : (
-                        <span className="text-xs text-muted-foreground">Removed</span>
+                        <Button size="sm" variant="outline" onClick={() => void restore(r._id)}>
+                          Restore
+                        </Button>
                       )}
                     </div>
                   </TableCell>
