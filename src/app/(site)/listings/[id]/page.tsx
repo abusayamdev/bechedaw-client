@@ -4,11 +4,12 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { MapPin, ShieldCheck, Tag, UserRound } from "lucide-react";
+import { Heart, MapPin, ShieldCheck, Tag, UserRound } from "lucide-react";
 
 import { apiFetch } from "@/lib/api-client";
 import { formatPrice } from "@/lib/format";
 import { type ListingCardData, conditionLabels } from "@/components/cards/listing-card";
+import { useWishlist } from "@/components/wishlist/wishlist-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -23,6 +24,8 @@ export default function ListingDetailPage() {
   const [selected, setSelected] = React.useState(0);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState("");
+  const { isSaved, toggle } = useWishlist();
+  const saved = listing ? isSaved(listing._id) : false;
 
   React.useEffect(() => {
     let cancelled = false;
@@ -146,13 +149,25 @@ export default function ListingDetailPage() {
             </CardContent>
           </Card>
 
-          <Button
-            size="lg"
-            className="mt-5 w-full sm:w-auto"
-            asChild
-          >
-            <Link href={`/checkout/${listing._id}`}>Buy Now</Link>
-          </Button>
+          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <Button size="lg" className="w-full sm:w-auto" asChild>
+              <Link href={`/checkout/${listing._id}`}>Buy Now</Link>
+            </Button>
+            <Button
+              type="button"
+              size="lg"
+              variant="outline"
+              className="w-full sm:w-auto"
+              aria-pressed={saved}
+              onClick={() => void toggle(listing._id)}
+            >
+              <Heart
+                aria-hidden="true"
+                className={saved ? "fill-danger text-danger" : undefined}
+              />
+              {saved ? "Saved to wishlist" : "Save to wishlist"}
+            </Button>
+          </div>
 
           <p className="mt-4 flex items-start gap-2 text-sm text-muted-foreground">
             <ShieldCheck className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />

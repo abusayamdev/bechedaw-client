@@ -10,6 +10,7 @@ import { formatPrice } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useWishlist } from "@/components/wishlist/wishlist-provider";
 
 /** Listing condition values from the approved data model (DAT-003). */
 export type ListingCondition = "new" | "like-new" | "used" | "refurbished";
@@ -82,9 +83,8 @@ function ListingCard({
   className?: string;
 }) {
   const href = `/listings/${listing._id}`;
-  // Local wishlist toggle only — saving to the account wishlist backend
-  // arrives with the buyer dashboard (note in UI_GUIDELINES).
-  const [saved, setSaved] = React.useState(false);
+  const { isSaved, toggle } = useWishlist();
+  const saved = isSaved(listing._id);
   const image = listing.images?.[0];
   return (
     <Card
@@ -121,7 +121,7 @@ function ListingCard({
           type="button"
           aria-pressed={saved}
           aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
-          onClick={() => setSaved((v) => !v)}
+          onClick={() => void toggle(listing._id)}
           className="absolute top-3 right-3 z-10 flex size-8 items-center justify-center rounded-full border border-border bg-white shadow-sm transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <Heart

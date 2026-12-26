@@ -1,5 +1,6 @@
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { ToastProvider } from "@/components/ui/toast";
+import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
 
 /**
  * Site chrome for public/app pages. Auth screens (e.g. /login) live
@@ -12,7 +13,9 @@ export default function SiteLayout({
 }) {
   return (
     <ToastProvider>
-      <SiteChrome>{children}</SiteChrome>
+      <WishlistProvider>
+        <SiteChrome>{children}</SiteChrome>
+      </WishlistProvider>
     </ToastProvider>
   );
 }
