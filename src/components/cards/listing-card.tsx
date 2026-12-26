@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, Heart, MapPin, Sparkles } from "lucide-react";
+import { BadgeCheck, Heart, ImageOff, MapPin, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { formatPrice } from "@/lib/format";
@@ -86,6 +86,7 @@ function ListingCard({
   const { isSaved, toggle } = useWishlist();
   const saved = isSaved(listing._id);
   const image = listing.images?.[0];
+  const [imageFailed, setImageFailed] = React.useState(false);
   return (
     <Card
       className={cn(
@@ -94,7 +95,7 @@ function ListingCard({
       )}
     >
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-surface-muted">
-        {image ? (
+        {image && !imageFailed ? (
           <Link
             href={href}
             aria-label={`View details for ${listing.title}`}
@@ -106,9 +107,15 @@ function ListingCard({
               fill
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               className="object-cover transition-transform duration-300 motion-safe:group-hover:scale-[1.03]"
+              onError={() => setImageFailed(true)}
             />
           </Link>
-        ) : null}
+        ) : (
+          <span className="flex size-full flex-col items-center justify-center gap-1.5 text-muted-foreground">
+            <ImageOff className="size-8" aria-hidden="true" />
+            <span className="px-3 text-center text-xs">No photo available</span>
+          </span>
+        )}
         {listing.isFeatured ? (
           <div className="absolute top-3 left-3">
             <Badge variant="highlight">

@@ -296,7 +296,7 @@ export default function AdminCategoriesPage() {
       ) : null}
 
       <div className="rounded-xl border border-border bg-surface shadow-sm">
-        <Table>
+        <Table className="min-w-[640px]">
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>

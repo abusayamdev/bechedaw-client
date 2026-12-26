@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { orderStatusVariant, type OrderData } from "@/components/orders/order-meta";
+import { OrderThumb } from "@/components/orders/order-thumb";
 
 interface SellerAnalytics {
   totals: {
@@ -247,9 +248,10 @@ export default function SellerOverviewPage() {
               <Link
                 key={o._id}
                 href={`/dashboard/orders/${o._id}`}
-                className="flex items-center justify-between gap-2 rounded-lg border border-border px-3 py-2 transition-colors hover:bg-surface-muted"
+                className="flex items-center gap-3 rounded-lg border border-border px-3 py-2 transition-colors hover:bg-surface-muted"
               >
-                <span className="min-w-0">
+                <OrderThumb src={o.listingImageSnapshot} alt="" className="size-11" />
+                <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{o.listingTitleSnapshot}</span>
                   <span className="block text-xs text-muted-foreground">
                     {o.buyerName ?? "Buyer"} · {formatPrice(o.amount, o.currency ?? "BDT")}

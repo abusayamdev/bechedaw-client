@@ -21,6 +21,7 @@ import {
   paymentStatusVariant,
   type OrderData,
 } from "@/components/orders/order-meta";
+import { OrderThumb } from "@/components/orders/order-thumb";
 
 /** Sellers buy too: same features as the buyer's My Orders page. */
 export default function SellerPurchasesPage() {
@@ -92,7 +93,7 @@ export default function SellerPurchasesPage() {
       ) : null}
 
       <div className="rounded-xl border border-border bg-surface shadow-sm">
-        <Table>
+        <Table className="min-w-[560px]">
           <TableHeader>
             <TableRow>
               <TableHead>Item</TableHead>
@@ -118,8 +119,11 @@ export default function SellerPurchasesPage() {
             ) : (
               rows.map((o) => (
                 <TableRow key={o._id}>
-                  <TableCell className="max-w-56 font-medium whitespace-normal">
-                    {o.listingTitleSnapshot}
+                  <TableCell className="whitespace-normal">
+                    <span className="flex min-w-44 items-center gap-3">
+                      <OrderThumb src={o.listingImageSnapshot} alt="" className="size-11" />
+                      <span className="line-clamp-2 font-medium">{o.listingTitleSnapshot}</span>
+                    </span>
                   </TableCell>
                   <TableCell>{formatPrice(o.amount, o.currency ?? "BDT")}</TableCell>
                   <TableCell className="hidden sm:table-cell">

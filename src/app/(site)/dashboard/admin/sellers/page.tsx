@@ -143,7 +143,7 @@ export default function AdminSellersPage() {
           <div className="border-b border-border px-4 py-3">
             <h2 className="font-semibold">Pending applications</h2>
           </div>
-          <Table>
+          <Table className="min-w-[640px]">
             <TableHeader>
               <TableRow>
                 <TableHead>Applicant</TableHead>
@@ -190,7 +190,7 @@ export default function AdminSellersPage() {
       ) : null}
 
       <div className="rounded-xl border border-border bg-surface shadow-sm">
-        <Table>
+        <Table className="min-w-[640px]">
           <TableHeader>
             <TableRow>
               <TableHead>Seller</TableHead>

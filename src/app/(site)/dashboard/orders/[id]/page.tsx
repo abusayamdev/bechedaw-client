@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Circle, Info } from "lucide-react";
@@ -20,6 +19,7 @@ import {
   paymentStatusVariant,
   type OrderData,
 } from "@/components/orders/order-meta";
+import { OrderThumb } from "@/components/orders/order-thumb";
 
 interface MeData {
   id: string;
@@ -220,11 +220,11 @@ function OrderDetailContent() {
           <Card className="gap-0 py-0">
             <CardContent className="space-y-3 p-4">
               <div className="flex items-start gap-3">
-                {order.listingImageSnapshot ? (
-                  <span className="relative size-16 shrink-0 overflow-hidden rounded-lg border border-border">
-                    <Image src={order.listingImageSnapshot} alt="" fill sizes="64px" className="object-cover" />
-                  </span>
-                ) : null}
+                <OrderThumb
+                  src={order.listingImageSnapshot}
+                  alt={order.listingTitleSnapshot}
+                  className="size-16 sm:size-20"
+                />
                 <div className="min-w-0">
                   <p className="truncate font-semibold">{order.listingTitleSnapshot}</p>
                   <p className="text-sm text-muted-foreground">

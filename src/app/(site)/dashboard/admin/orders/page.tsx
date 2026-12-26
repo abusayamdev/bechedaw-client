@@ -24,6 +24,7 @@ import {
   paymentStatusVariant,
   type OrderData,
 } from "@/components/orders/order-meta";
+import { OrderThumb } from "@/components/orders/order-thumb";
 
 export default function AdminOrdersPage() {
   const { toast } = useToast();
@@ -205,7 +206,7 @@ export default function AdminOrdersPage() {
       ) : null}
 
       <div className="rounded-xl border border-border bg-surface shadow-sm">
-        <Table>
+        <Table className="min-w-[760px]">
           <TableHeader>
             <TableRow>
               <TableHead>Item</TableHead>
@@ -233,8 +234,11 @@ export default function AdminOrdersPage() {
             ) : (
               rows.map((o) => (
                 <TableRow key={o._id}>
-                  <TableCell className="max-w-48 font-medium whitespace-normal">
-                    {o.listingTitleSnapshot}
+                  <TableCell className="whitespace-normal">
+                    <span className="flex min-w-44 items-center gap-3">
+                      <OrderThumb src={o.listingImageSnapshot} alt="" className="size-11" />
+                      <span className="line-clamp-2 font-medium">{o.listingTitleSnapshot}</span>
+                    </span>
                   </TableCell>
                   <TableCell className="hidden sm:table-cell">{o.buyerName ?? "—"}</TableCell>
                   <TableCell className="hidden md:table-cell">{o.sellerName ?? "—"}</TableCell>

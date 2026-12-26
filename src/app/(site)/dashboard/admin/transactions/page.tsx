@@ -93,7 +93,7 @@ export default function AdminTransactionsPage() {
       ) : null}
 
       <div className="rounded-xl border border-border bg-surface shadow-sm">
-        <Table>
+        <Table className="min-w-[720px]">
           <TableHeader>
             <TableRow>
               <TableHead>Transaction</TableHead>

@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Package } from "lucide-react";
 
@@ -15,6 +14,7 @@ import {
   paymentStatusVariant,
   type OrderData,
 } from "@/components/orders/order-meta";
+import { OrderThumb } from "@/components/orders/order-thumb";
 
 function formatPlaced(iso?: string | null): string {
   if (!iso) return "—";
@@ -148,19 +148,11 @@ export default function UserOrdersPage() {
               className="relative size-20 shrink-0 overflow-hidden rounded-lg border border-border bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:size-24"
               aria-label={`View order for ${o.listingTitleSnapshot}`}
             >
-              {o.listingImageSnapshot ? (
-                <Image
-                  src={o.listingImageSnapshot}
-                  alt={o.listingTitleSnapshot}
-                  fill
-                  sizes="96px"
-                  className="object-cover"
-                />
-              ) : (
-                <span className="flex size-full items-center justify-center text-muted-foreground">
-                  <Package className="size-7" aria-hidden="true" />
-                </span>
-              )}
+              <OrderThumb
+                src={o.listingImageSnapshot}
+                alt={o.listingTitleSnapshot}
+                className="size-20 sm:size-24"
+              />
             </Link>
 
             <div className="min-w-0 flex-1 space-y-1.5">
