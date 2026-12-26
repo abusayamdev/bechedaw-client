@@ -247,8 +247,9 @@ export default function CheckoutPage() {
                 Pay {formatPrice(listing.price, listing.currency ?? "BDT")} securely
               </Button>
               <p className="text-xs text-muted-foreground">
-                You will be redirected to the payment gateway. The amount is
-                verified by the server — it can never be changed from the browser.
+                You will be redirected to Stripe Checkout. The amount is
+                set by the server from the database — it can never be
+                changed from the browser.
               </p>
             </form>
           </CardContent>

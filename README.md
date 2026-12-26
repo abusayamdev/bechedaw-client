@@ -21,7 +21,7 @@ Express/MongoDB API in [`../server`](https://github.com/abusayamdev/bechedaw-ser
 
 **Buyer**
 - Email/password auth, buyer dashboard overview with real aggregated spending stats
-- Checkout from any listing: shipping address → order created → SSLCommerz hosted payment page
+- Checkout from any listing: shipping address → order created → Stripe Checkout hosted payment page
 - Payment return handling (success / fail / cancel) with retry ("Pay now") from the order page
 - Orders list & detail, cancel, confirm delivery, review delivered orders, wishlist page
 - Become a seller (application form, status tracking) and profile editing
