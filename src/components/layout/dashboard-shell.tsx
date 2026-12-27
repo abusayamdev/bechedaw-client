@@ -139,7 +139,9 @@ function DashboardShell({
               </Text>
             ) : null}
           </div>
-          {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+          {actions ? (
+            <div className="flex flex-wrap items-center gap-2">{actions}</div>
+          ) : null}
         </div>
         <div className="mx-auto w-full max-w-6xl p-4 sm:p-6 lg:p-8">
           {children}

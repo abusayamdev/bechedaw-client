@@ -12,7 +12,10 @@ const Table = React.forwardRef<
   HTMLTableElement,
   React.HTMLAttributes<HTMLTableElement>
 >(({ className, ...props }, ref) => (
-  <div data-slot="table-container" className="relative w-full overflow-x-auto">
+  <div
+    data-slot="table-container"
+    className="relative w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain"
+  >
     <table
       ref={ref}
       data-slot="table"
