@@ -4,10 +4,8 @@ Frontend for **Bechedaw.com**, a community buy & sell marketplace for pre-owned
 goods in Bangladesh. Built with Next.js (App Router) and connected to the
 Express/MongoDB API in [`../server`](https://github.com/abusayamdev/bechedaw-server).
 
-- **Live URL:** _pending deployment — add the Vercel URL here after deploying_
-  (`https://<your-client>.vercel.app`)
-- **API URL (production):** _pending deployment — add the Render/Railway URL here_
-  (`https://<your-server>.onrender.com`)
+- **Live URL:** https://bechedaw-client-orpin.vercel.app
+- **API URL (production):** https://bechedaw-server-mocha.vercel.app
 - **API docs / health:** `GET /api/v1/health`, `GET /api/v1/ready`
 
 ## Features
