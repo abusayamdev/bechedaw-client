@@ -10,7 +10,13 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
  */
 export interface ApiEnvelope<T> {
   data: T;
-  meta?: { page?: number; limit?: number; total?: number; totalPages?: number };
+  meta?: {
+    page?: number;
+    limit?: number;
+    total?: number;
+    totalPages?: number;
+    unreadCount?: number;
+  };
 }
 
 export async function apiFetchWithMeta<T>(

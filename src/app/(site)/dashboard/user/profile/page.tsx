@@ -9,10 +9,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { AvatarUpload } from "@/components/profile/avatar-upload";
 
 interface Profile {
   name: string;
   email?: string;
+  image?: string | null;
   phone?: string | null;
   address?: string | null;
   role?: string;
@@ -22,6 +24,7 @@ interface Profile {
 export default function ProfilePage() {
   const [profile, setProfile] = React.useState<Profile | null>(null);
   const [name, setName] = React.useState("");
+  const [image, setImage] = React.useState<string | null>(null);
   const [phone, setPhone] = React.useState("");
   const [address, setAddress] = React.useState("");
   const [notice, setNotice] = React.useState("");
@@ -35,6 +38,7 @@ export default function ProfilePage() {
         if (cancelled) return;
         setProfile(p);
         setName(p?.name ?? "");
+        setImage(p?.image ?? null);
         setPhone(p?.phone ?? "");
         setAddress(p?.address ?? "");
       })
@@ -89,6 +93,7 @@ export default function ProfilePage() {
       </CardHeader>
       <CardContent className="space-y-3 pb-5">
         <form onSubmit={handleSubmit} className="space-y-3">
+          <AvatarUpload image={image} name={name} onChanged={setImage} />
           <div className="space-y-1.5">
             <Label htmlFor="profile-name">Name</Label>
             <Input

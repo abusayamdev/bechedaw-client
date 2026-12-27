@@ -11,6 +11,7 @@ import {
   Star,
   Users,
   UserCheck,
+  CircleUserRound,
 } from "lucide-react";
 
 import { authClient } from "@/lib/auth-client";
@@ -29,6 +30,7 @@ const navItems: DashboardNavItem[] = [
   { label: "Orders", href: "/dashboard/admin/orders", icon: <ShoppingBag aria-hidden="true" /> },
   { label: "Transactions", href: "/dashboard/admin/transactions", icon: <CreditCard aria-hidden="true" /> },
   { label: "Reviews", href: "/dashboard/admin/reviews", icon: <Star aria-hidden="true" /> },
+  { label: "Profile", href: "/dashboard/admin/profile", icon: <CircleUserRound aria-hidden="true" /> },
 ];
 
 const titles: Record<string, string> = {
@@ -40,6 +42,7 @@ const titles: Record<string, string> = {
   "/dashboard/admin/orders": "Manage Orders",
   "/dashboard/admin/transactions": "Transactions",
   "/dashboard/admin/reviews": "Manage Reviews",
+  "/dashboard/admin/profile": "Admin Profile",
 };
 
 /**

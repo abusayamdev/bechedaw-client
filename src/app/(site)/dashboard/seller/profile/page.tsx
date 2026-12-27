@@ -10,10 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { AvatarUpload } from "@/components/profile/avatar-upload";
 
 interface SellerProfile {
   name: string;
   email?: string;
+  image?: string | null;
   phone?: string | null;
   address?: string | null;
   businessName?: string | null;
@@ -23,6 +25,7 @@ interface SellerProfile {
 export default function SellerProfilePage() {
   const [profile, setProfile] = React.useState<SellerProfile | null>(null);
   const [name, setName] = React.useState("");
+  const [image, setImage] = React.useState<string | null>(null);
   const [phone, setPhone] = React.useState("");
   const [address, setAddress] = React.useState("");
   const [businessName, setBusinessName] = React.useState("");
@@ -38,6 +41,7 @@ export default function SellerProfilePage() {
         if (cancelled) return;
         setProfile(p);
         setName(p?.name ?? "");
+        setImage(p?.image ?? null);
         setPhone(p?.phone ?? "");
         setAddress(p?.address ?? "");
         setBusinessName(p?.businessName ?? "");
@@ -96,6 +100,7 @@ export default function SellerProfilePage() {
       </CardHeader>
       <CardContent className="space-y-3 pb-5">
         <form onSubmit={handleSubmit} className="space-y-3">
+          <AvatarUpload image={image} name={name} onChanged={setImage} />
           <div className="space-y-1.5">
             <Label htmlFor="sp-business-name">Business name</Label>
             <Input

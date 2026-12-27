@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { Search } from "lucide-react";
 
 import { apiFetch, apiFetchWithMeta } from "@/lib/api-client";
@@ -207,6 +208,9 @@ export default function AdminUsersPage() {
                   </TableCell>
                   <TableCell>
                     <div className="flex justify-end gap-2">
+                      <Button asChild size="sm" variant="outline">
+                        <Link href={`/dashboard/admin/users/${u._id}`}>View</Link>
+                      </Button>
                       {u.role === "user" ? (
                         <Button
                           size="sm"

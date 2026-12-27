@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 
 import { apiFetch, apiFetchWithMeta } from "@/lib/api-client";
 import { Badge } from "@/components/ui/badge";
@@ -198,20 +199,21 @@ export default function AdminSellersPage() {
               <TableHead className="hidden md:table-cell">Email</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="hidden md:table-cell">Joined</TableHead>
+              <TableHead className="text-right">Seller</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {loading ? (
               Array.from({ length: 4 }).map((_, i) => (
                 <TableRow key={i}>
-                  <TableCell colSpan={5}>
+                  <TableCell colSpan={6}>
                     <Skeleton className="h-5 w-full" />
                   </TableCell>
                 </TableRow>
               ))
             ) : rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={6} className="py-10 text-center text-muted-foreground">
                   No sellers found.
                 </TableCell>
               </TableRow>
@@ -232,6 +234,11 @@ export default function AdminSellersPage() {
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     {u.createdAt ? new Date(u.createdAt).toLocaleDateString() : "—"}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button asChild size="sm" variant="outline">
+                      <Link href={`/dashboard/admin/users/${u._id}`}>View listings & sales</Link>
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))

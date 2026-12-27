@@ -35,6 +35,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Container } from "@/components/layout/container";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Logo } from "@/components/layout/logo";
 
 export interface NavbarUser {
@@ -177,6 +178,8 @@ function Navbar({
             />
 
             {user ? (
+              <div className="flex items-center gap-1">
+              <NotificationBell />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -263,6 +266,7 @@ function Navbar({
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
+              </div>
             ) : (
               <div className="hidden items-center gap-2 sm:flex">
                 <Button asChild variant="ghost">
