@@ -2,6 +2,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Container } from "@/components/layout/container";
+import { ContactForm } from "@/components/contact/contact-form";
 
 export default function ContactPage() {
   return (
@@ -40,6 +41,7 @@ export default function ContactPage() {
         For the fastest help with an order, use the actions on your order page
         in the dashboard — they reach the right team automatically.
       </p>
+      <ContactForm />
     </Container>
   );
 }

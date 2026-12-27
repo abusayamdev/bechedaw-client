@@ -166,6 +166,9 @@ export default function UserOrdersPage() {
                 Placed {formatPlaced(o.createdAt)}
                 {o.sellerName ? <> · Sold by {o.sellerName}</> : null}
               </p>
+              <p className="font-mono text-xs text-muted-foreground">
+                Order ID: {o._id}
+              </p>
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
                 <Badge variant={orderStatusVariant(o.status)}>{o.status}</Badge>
                 <Badge variant={paymentStatusVariant(o.paymentStatus)}>
