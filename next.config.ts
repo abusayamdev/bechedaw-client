@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
       // ImgBB uploads (category/listing images via /api/v1/uploads/images)
       { protocol: "https", hostname: "i.ibb.co" },
+      { protocol: "https", hostname: "picsum.photos" },
     ],
   },
   cacheComponents: true,
